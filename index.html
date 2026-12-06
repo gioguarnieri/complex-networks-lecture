@@ -3,68 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How networks break: an introduction to complex networks</title>
+<title>Spatial networks: network applications to geographic space</title>
 <meta name="description" content="Lecture slides on complex networks for geography and environmental science, with live Python on the street networks around INPE and the São Sebastião coast.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="deck.css?v=5">
+<link rel="stylesheet" href="deck.css?v=6">
 </head>
 <body>
 <main id="deck">
 
 <!-- ============ OPENING ============ -->
 <section class="slide night statement cover" id="title" data-part="Opening">
-  <h1>How networks break</h1>
-  <p class="lead">An introduction to complex networks, read through roads, rivers and disasters. With live Python.</p>
+  <h1>Spatial networks</h1>
+  <p class="lead">Network applications to geographic space: roads, rivers, habitats, and what happens when they break. With live Python.</p>
   <p class="who">Giovanni Guarnieri Soares, INPE Applied Computing</p>
-  <img class="logo" src="img/inpe_logo.png" alt="INPE" width="1100" height="300">
+  <img class="logo" src="img/inpe_logo_white.png" alt="INPE" width="1100" height="300">
   <aside>Welcome. Ask everyone to open the deck link on their laptops now: Python loads in the background while we talk, so it is ready when we need it. Press N to hide these notes.</aside>
 </section>
 
-<section class="slide" id="hook" data-part="Opening">
-  <div class="map" id="coastmap"><div class="hint">Click the road to block it, click again to reopen</div></div>
-  <div class="panel">
-    <h2>February 2023, São Sebastião</h2>
-    <p>Landslides blocked the SP-055 coastal road in several places. Villages between two blocks had no road left to the rest of the state.</p>
-    <div class="tally"><div>Villages cut off<b id="ncut">0</b></div><div>Road cut off<b id="kmcut">0 km</b></div></div>
-    <p id="cutlist">Every village still has a way out.</p>
+<section class="slide" id="today" data-part="Opening">
+  <h2>Today</h2>
+  <div class="two">
+    <div class="col mid">
+      <p class="lead">By the end you can read a place as a network, ask it five questions, find where it breaks, and try it on a place you know.</p>
+    </div>
+    <div class="col mid">
+      <div class="rows">
+        <div><b>Part 1</b><span>From maps to networks</span></div>
+        <div><b>Part 2</b><span>Five questions to ask any network</span></div>
+        <div><b>Part 3</b><span>When things break</span></div>
+        <div><b>Part 4</b><span>My research: the way back</span></div>
+        <div><b>Part 5</b><span>Your turn, on your laptop</span></div>
+      </div>
+    </div>
   </div>
-  <aside>São Sebastião, 18 and 19 February 2023, during Carnival. Before class, check the official figures (deaths, rainfall in 24 h, days SP-055 stayed closed) with Defesa Civil SP; the slide deliberately states none. The roads are the real main roads from OpenStreetMap. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but it is isolated. What matters is the network, not the place.</aside>
+  <aside>Ninety minutes, five parts. No maths beyond counting and adding. Python is loading in the background on every laptop; you do not need to install anything.</aside>
 </section>
 
-<section class="slide night statement" id="question" data-part="Opening">
-  <h1>When a road is blocked, who gets cut off?</h1>
-  <p class="lead">And could we have known before it happened?</p>
-  <aside>This is the question for the whole class. Any hazard will do: a landslide, a flood, a crash, roadworks. We come back to it at the end.</aside>
+
+<!-- ============ PART 1: FROM MAPS TO NETWORKS ============ -->
+<section class="slide mapped" id="arrive" data-part="Part 1: from maps to networks">
+  <div class="split">
+    <div class="col">
+      <h2>How did you get here today?</h2>
+      <p class="def">Click where you came into the area. The map draws the shortest way you could have driven to INPE.</p>
+      <div class="metrics" id="arrivemetrics"></div>
+      <p class="note">You followed streets and turned at junctions. Hold on to those two words.</p>
+    </div>
+    <div class="map" id="arrivemap"><div class="hint">Click where you came from</div></div>
+  </div>
+  <aside>Ask a few students where they came in from and click there. The route follows one-way streets, as a car would. Point at the counts: so many junctions, so many street segments. Nothing else about the map mattered to the route: not the colour of the buildings, not the trees. That is the step we take next.</aside>
 </section>
 
-<section class="slide" id="vocab" data-part="Part 1: complex systems">
-  <h2>A road is blocked. Three questions follow.</h2>
+<section class="slide mapped" id="tograph" data-part="Part 1: from maps to networks">
+  <div class="split">
+    <div class="col">
+      <h2>Inside every map, a network</h2>
+      <p class="def">Keep the junctions and the streets between them, and drop the rest. Each junction is a <b>node</b>. Each street segment is an <b>edge</b>.</p>
+      <div class="stepper" id="graphsteps">
+        <button class="btn" type="button" data-step="0">The map</button>
+        <button class="btn ghost" type="button" data-step="1">Junctions and streets</button>
+        <button class="btn ghost" type="button" data-step="2">Only the network</button>
+      </div>
+      <p class="note">A network, or graph, is only this: things, and which things are connected.</p>
+    </div>
+    <div class="map" id="graphmap"></div>
+  </div>
+  <aside>Click through the three steps slowly. In the last one the streets become straight lines: the network does not care about the curve, only about what connects to what. Geography keeps where things are; a network keeps how they are connected. We will use both.</aside>
+</section>
+
+<section class="slide" id="keeps" data-part="Part 1: from maps to networks">
+  <h2>What the network keeps</h2>
   <div class="cells3">
     <div>
-      <!--svg:vulnerability--><svg viewBox="0 0 300 156" role="img" aria-label="One blocked segment cuts three places off from the rest"><line class="g-edge" x1="24" y1="74" x2="86" y2="74"/><line class="g-edge" x1="86" y1="74" x2="86" y2="132"/><line class="g-cut" x1="86" y1="74" x2="150" y2="74"/><line class="g-edge" x1="150" y1="74" x2="214" y2="24"/><line class="g-edge" x1="150" y1="74" x2="214" y2="124"/><line class="g-edge" x1="214" y1="24" x2="276" y2="74"/><line class="g-edge" x1="214" y1="124" x2="276" y2="74"/><path class="g-x" d="M110.0,66 L126.0,82 M126.0,66 L110.0,82"/><circle class="g-node off" cx="24" cy="74" r="7"/><circle class="g-node off" cx="86" cy="74" r="7"/><circle class="g-node off" cx="86" cy="132" r="7"/><circle class="g-node" cx="150" cy="74" r="7"/><circle class="g-node" cx="214" cy="24" r="7"/><circle class="g-node" cx="214" cy="124" r="7"/><circle class="g-node" cx="276" cy="74" r="7"/></svg><!--/svg-->
-      <h3>Vulnerability</h3>
-      <p class="q">What does one failure cost?</p>
-      <p class="m">Today: chokepoints, and what gets cut off</p>
+      <!--svg:junction--><svg viewBox="0 0 300 156" role="img" aria-label="A crossroads on the map becomes one node with four edges"><path class="g-road" d="M62,18 L62,138 M14,78 L110,78"/><path class="g-becomes" d="M138,78 L162,78 M154,70 L162,78 L154,86"/><line class="g-edge" x1="240" y1="78" x2="240" y2="30"/><line class="g-edge" x1="240" y1="78" x2="240" y2="126"/><line class="g-edge" x1="240" y1="78" x2="192" y2="78"/><line class="g-edge" x1="240" y1="78" x2="288" y2="78"/><circle class="g-node" cx="240" cy="78" r="9"/></svg><!--/svg-->
+      <h3>A junction</h3>
+      <p class="q">becomes a node, with one edge for every street that meets there.</p>
     </div>
     <div>
-      <!--svg:robustness--><svg viewBox="0 0 300 156" role="img" aria-label="A grid with four blocked segments that still holds together in one piece"><line class="g-cut" x1="24" y1="20" x2="108" y2="20"/><line class="g-edge" x1="24" y1="78" x2="108" y2="78"/><line class="g-edge" x1="24" y1="136" x2="108" y2="136"/><line class="g-edge" x1="108" y1="20" x2="192" y2="20"/><line class="g-edge" x1="108" y1="78" x2="192" y2="78"/><line class="g-cut" x1="108" y1="136" x2="192" y2="136"/><line class="g-edge" x1="192" y1="20" x2="276" y2="20"/><line class="g-cut" x1="192" y1="78" x2="276" y2="78"/><line class="g-edge" x1="192" y1="136" x2="276" y2="136"/><line class="g-edge" x1="24" y1="20" x2="24" y2="78"/><line class="g-edge" x1="24" y1="78" x2="24" y2="136"/><line class="g-edge" x1="108" y1="20" x2="108" y2="78"/><line class="g-cut" x1="108" y1="78" x2="108" y2="136"/><line class="g-edge" x1="192" y1="20" x2="192" y2="78"/><line class="g-edge" x1="192" y1="78" x2="192" y2="136"/><line class="g-edge" x1="276" y1="20" x2="276" y2="78"/><line class="g-edge" x1="276" y1="78" x2="276" y2="136"/><path class="g-x" d="M144.0,130.0 L156.0,142.0 M156.0,130.0 L144.0,142.0"/><path class="g-x" d="M228.0,72.0 L240.0,84.0 M240.0,72.0 L228.0,84.0"/><path class="g-x" d="M60.0,14.0 L72.0,26.0 M72.0,14.0 L60.0,26.0"/><path class="g-x" d="M102.0,101.0 L114.0,113.0 M114.0,101.0 L102.0,113.0"/><circle class="g-node" cx="24" cy="20" r="7"/><circle class="g-node" cx="24" cy="78" r="7"/><circle class="g-node" cx="24" cy="136" r="7"/><circle class="g-node" cx="108" cy="20" r="7"/><circle class="g-node" cx="108" cy="78" r="7"/><circle class="g-node" cx="108" cy="136" r="7"/><circle class="g-node" cx="192" cy="20" r="7"/><circle class="g-node" cx="192" cy="78" r="7"/><circle class="g-node" cx="192" cy="136" r="7"/><circle class="g-node" cx="276" cy="20" r="7"/><circle class="g-node" cx="276" cy="78" r="7"/><circle class="g-node" cx="276" cy="136" r="7"/></svg><!--/svg-->
-      <h3>Robustness</h3>
-      <p class="q">How much can fail before the network falls apart?</p>
-      <p class="m">Today: the share still connected as segments go</p>
+      <!--svg:segment--><svg viewBox="0 0 300 156" role="img" aria-label="A curving street segment becomes one straight edge that keeps its length"><path class="g-road" d="M16,112 C40,40 90,130 120,50"/><circle class="g-junction" cx="16" cy="112" r="9"/><circle class="g-junction" cx="120" cy="50" r="9"/><path class="g-becomes" d="M138,78 L162,78 M154,70 L162,78 L154,86"/><line class="g-edge" x1="194" y1="104" x2="282" y2="52"/><text class="g-label" x="252" y="104">182 m</text><circle class="g-node" cx="194" cy="104" r="7"/><circle class="g-node" cx="282" cy="52" r="7"/></svg><!--/svg-->
+      <h3>A street segment</h3>
+      <p class="q">becomes an edge. The curve goes; the length stays.</p>
     </div>
     <div>
-      <!--svg:resilience--><svg viewBox="0 0 300 156" role="img" aria-label="A blocked segment with a longer detour around it"><line class="g-edge" x1="24" y1="74" x2="86" y2="74"/><line class="g-edge" x1="86" y1="74" x2="86" y2="132"/><line class="g-edge" x1="86" y1="74" x2="150" y2="74"/><line class="g-cut" x1="150" y1="74" x2="214" y2="24"/><line class="g-edge" x1="150" y1="74" x2="214" y2="124"/><line class="g-edge" x1="214" y1="24" x2="276" y2="74"/><line class="g-edge" x1="214" y1="124" x2="276" y2="74"/><polyline class="g-detour" points="150,74 214,124 276,74 214,24"/><path class="g-x" d="M174.0,41.0 L190.0,57.0 M190.0,41.0 L174.0,57.0"/><circle class="g-node" cx="24" cy="74" r="7"/><circle class="g-node" cx="86" cy="74" r="7"/><circle class="g-node" cx="86" cy="132" r="7"/><circle class="g-node" cx="150" cy="74" r="7"/><circle class="g-node" cx="214" cy="24" r="7"/><circle class="g-node" cx="214" cy="124" r="7"/><circle class="g-node" cx="276" cy="74" r="7"/></svg><!--/svg-->
-      <h3>Resilience</h3>
-      <p class="q">Is there another way around, and how long is it?</p>
-      <p class="m">Today: detours, and the Cost of Return</p>
+      <!--svg:oneway--><svg viewBox="0 0 300 156" role="img" aria-label="A one-way street becomes an arrow"><path class="g-road" d="M14,78 L124,78"/><path class="g-paint" d="M44,78 L80,78 M70,70 L80,78 L70,86"/><path class="g-becomes" d="M138,78 L162,78 M154,70 L162,78 L154,86"/><line class="g-edge" x1="199.0" y1="78.0" x2="266.0" y2="78.0"/><path class="g-arrow" d="M275.0,78.0 L266.0,83.0 L266.0,73.0 Z"/><circle class="g-node" cx="192" cy="78" r="7"/><circle class="g-node" cx="284" cy="78" r="7"/></svg><!--/svg-->
+      <h3>A one-way street</h3>
+      <p class="q">becomes an arrow: you can go one way only.</p>
     </div>
   </div>
-  <aside>The hazard is the landslide or the flood. These three words are about what the network does next. Vulnerability: one element; what does losing it cost? Robustness: many elements; how much can go before it breaks apart? Resilience is broader, the ability to absorb a shock and recover; what a network can offer it is redundancy, another way around. Static network measures cannot see recovery over time, but they can see whether a way back exists.</aside>
+  <p class="lead">Lanes, surface and buildings are dropped. Whatever we keep, we can count.</p>
+  <aside>Three rules are enough to turn any street map into a network. The length matters for routes; the arrows matter for my research in Part 4. Everything else could be added later as more information on the nodes and edges.</aside>
 </section>
 
-<section class="slide" id="complex" data-part="Part 1: complex systems">
+<section class="slide mapped" id="meet" data-part="Part 1: from maps to networks">
+  <div class="split">
+    <div class="col">
+      <h2>Our network: the streets around INPE</h2>
+      <p class="def">Every dot is an intersection, every line a street segment you can drive. A 2&nbsp;×&nbsp;2&nbsp;km square from OpenStreetMap.</p>
+      <div class="cell" data-cell="intro"></div>
+      <p class="note">Edit the code and press Run. The first result was computed before class, so nothing waits on the Wi-Fi.</p>
+    </div>
+    <div class="map" data-net="inpe" data-cell="intro"></div>
+  </div>
+  <aside>Show that the code is short and readable. Students can try: print(G.number_of_nodes()). The network is the drivable streets only: footpaths inside the campus are left out, because cars are what a blocked road stops.</aside>
+</section>
+
+<section class="slide" id="worlds" data-part="Part 1: from maps to networks">
+  <div class="head">
+    <h2>Same structure, different worlds</h2>
+    <p class="def">Swap the junctions for confluences, forest patches or people: the same nodes and edges.</p>
+  </div>
+  <div class="grid6">
+    <figure><!--svg:rivers--><svg viewBox="0 0 300 170" role="img" aria-label="A river network: streams join at confluences and flow to one outlet"><line class="g-river" x1="30" y1="22" x2="68" y2="58" stroke-width="3"/><line class="g-river" x1="92" y1="14" x2="68" y2="58" stroke-width="3"/><line class="g-river" x1="68" y1="58" x2="88" y2="116" stroke-width="5"/><line class="g-river" x1="22" y1="98" x2="88" y2="116" stroke-width="3"/><line class="g-river" x1="150" y1="18" x2="190" y2="58" stroke-width="3"/><line class="g-river" x1="214" y1="14" x2="190" y2="58" stroke-width="3"/><line class="g-river" x1="190" y1="58" x2="226" y2="112" stroke-width="5"/><line class="g-river" x1="276" y1="52" x2="226" y2="112" stroke-width="3"/><line class="g-river" x1="88" y1="116" x2="160" y2="154" stroke-width="8"/><line class="g-river" x1="226" y1="112" x2="160" y2="154" stroke-width="8"/><circle class="g-node" cx="30" cy="22" r="7"/><circle class="g-node" cx="92" cy="14" r="7"/><circle class="g-node" cx="22" cy="98" r="7"/><circle class="g-node" cx="150" cy="18" r="7"/><circle class="g-node" cx="214" cy="14" r="7"/><circle class="g-node" cx="276" cy="52" r="7"/><circle class="g-node" cx="68" cy="58" r="7"/><circle class="g-node" cx="88" cy="116" r="7"/><circle class="g-node" cx="190" cy="58" r="7"/><circle class="g-node" cx="226" cy="112" r="7"/><circle class="g-node big" cx="160" cy="154" r="11"/></svg><!--/svg--><h3>Rivers</h3><figcaption>Confluences, joined by river reaches</figcaption></figure>
+    <figure><!--svg:streets--><svg viewBox="0 0 300 170" role="img" aria-label="A street grid: intersections joined by street segments"><line class="g-edge" x1="36" y1="30" x2="112" y2="30"/><line class="g-edge" x1="36" y1="30" x2="36" y2="88"/><line class="g-edge" x1="36" y1="88" x2="112" y2="88"/><line class="g-edge" x1="36" y1="88" x2="36" y2="146"/><line class="g-edge" x1="36" y1="146" x2="112" y2="146"/><line class="g-edge" x1="112" y1="30" x2="188" y2="30"/><line class="g-edge" x1="112" y1="30" x2="112" y2="88"/><line class="g-edge" x1="112" y1="88" x2="112" y2="146"/><line class="g-edge" x1="112" y1="146" x2="188" y2="146"/><line class="g-edge" x1="188" y1="30" x2="264" y2="30"/><line class="g-edge" x1="188" y1="30" x2="188" y2="88"/><line class="g-edge" x1="188" y1="88" x2="264" y2="88"/><line class="g-edge" x1="188" y1="88" x2="188" y2="146"/><line class="g-edge" x1="188" y1="146" x2="264" y2="146"/><line class="g-edge" x1="264" y1="88" x2="264" y2="146"/><circle class="g-node" cx="36" cy="30" r="7"/><circle class="g-node" cx="36" cy="88" r="7"/><circle class="g-node" cx="36" cy="146" r="7"/><circle class="g-node" cx="112" cy="30" r="7"/><circle class="g-node" cx="112" cy="88" r="7"/><circle class="g-node" cx="112" cy="146" r="7"/><circle class="g-node" cx="188" cy="30" r="7"/><circle class="g-node" cx="188" cy="88" r="7"/><circle class="g-node" cx="188" cy="146" r="7"/><circle class="g-node" cx="264" cy="30" r="7"/><circle class="g-node" cx="264" cy="88" r="7"/><circle class="g-node" cx="264" cy="146" r="7"/></svg><!--/svg--><h3>Streets</h3><figcaption>Intersections, joined by street segments</figcaption></figure>
+    <figure><!--svg:habitat--><svg viewBox="0 0 300 170" role="img" aria-label="Habitat patches of different sizes linked by corridors"><line class="g-edge" x1="40" y1="40" x2="110" y2="28"/><line class="g-edge" x1="40" y1="40" x2="82" y2="108"/><line class="g-edge" x1="110" y1="28" x2="166" y2="84"/><line class="g-edge" x1="82" y1="108" x2="166" y2="84"/><line class="g-edge" x1="166" y1="84" x2="232" y2="40"/><line class="g-edge" x1="166" y1="84" x2="170" y2="150"/><line class="g-edge" x1="170" y1="150" x2="262" y2="126"/><line class="g-edge" x1="82" y1="108" x2="28" y2="142"/><line class="g-edge" x1="232" y1="40" x2="262" y2="126"/><circle class="g-node" cx="40" cy="40" r="13"/><circle class="g-node" cx="110" cy="28" r="8"/><circle class="g-node" cx="82" cy="108" r="15"/><circle class="g-node" cx="166" cy="84" r="10"/><circle class="g-node" cx="232" cy="40" r="14"/><circle class="g-node" cx="262" cy="126" r="9"/><circle class="g-node" cx="170" cy="150" r="7"/><circle class="g-node" cx="28" cy="142" r="7"/></svg><!--/svg--><h3>Habitats</h3><figcaption>Forest patches, joined by corridors</figcaption></figure>
+    <figure><!--svg:foodweb--><svg viewBox="0 0 300 170" role="img" aria-label="A food web: arrows from each species to the one that eats it"><line class="g-edge" x1="51.1" y1="143.1" x2="57.2" y2="103.8"/><path class="g-arrow" d="M58.6,94.9 L62.2,104.6 L52.3,103.0 Z"/><line class="g-edge" x1="55.9" y1="146.2" x2="134.8" y2="95.7"/><path class="g-arrow" d="M142.4,90.9 L137.5,99.9 L132.1,91.5 Z"/><line class="g-edge" x1="150.0" y1="143.0" x2="150.0" y2="104.0"/><path class="g-arrow" d="M150.0,95.0 L155.0,104.0 L145.0,104.0 Z"/><line class="g-edge" x1="244.1" y1="146.2" x2="165.2" y2="95.7"/><path class="g-arrow" d="M157.6,90.9 L167.9,91.5 L162.5,99.9 Z"/><line class="g-edge" x1="248.9" y1="143.1" x2="242.8" y2="103.8"/><path class="g-arrow" d="M241.4,94.9 L247.7,103.0 L237.8,104.6 Z"/><line class="g-edge" x1="63.7" y1="80.1" x2="90.5" y2="37.3"/><path class="g-arrow" d="M95.2,29.6 L94.7,39.9 L86.2,34.6 Z"/><line class="g-edge" x1="145.7" y1="80.5" x2="111.1" y2="36.2"/><path class="g-arrow" d="M105.5,29.1 L115.0,33.1 L107.1,39.3 Z"/><line class="g-edge" x1="154.3" y1="80.5" x2="188.9" y2="36.2"/><path class="g-arrow" d="M194.5,29.1 L192.9,39.3 L185.0,33.1 Z"/><line class="g-edge" x1="236.3" y1="80.1" x2="209.5" y2="37.3"/><path class="g-arrow" d="M204.8,29.6 L213.8,34.6 L205.3,39.9 Z"/><circle class="g-node" cx="50" cy="150" r="7"/><circle class="g-node" cx="150" cy="150" r="7"/><circle class="g-node" cx="250" cy="150" r="7"/><circle class="g-node" cx="60" cy="86" r="7"/><circle class="g-node" cx="150" cy="86" r="7"/><circle class="g-node" cx="240" cy="86" r="7"/><circle class="g-node" cx="100" cy="22" r="7"/><circle class="g-node" cx="200" cy="22" r="7"/></svg><!--/svg--><h3>Food webs</h3><figcaption>Species, joined by who eats whom</figcaption></figure>
+    <figure><!--svg:flights--><svg viewBox="0 0 300 170" role="img" aria-label="Flight routes: two hub airports carry most connections"><line class="g-edge" x1="96" y1="86" x2="206" y2="70"/><line class="g-edge" x1="96" y1="86" x2="24" y2="34"/><line class="g-edge" x1="96" y1="86" x2="30" y2="140"/><line class="g-edge" x1="96" y1="86" x2="110" y2="156"/><line class="g-edge" x1="96" y1="86" x2="60" y2="14"/><line class="g-edge" x1="96" y1="86" x2="160" y2="16"/><line class="g-edge" x1="206" y1="70" x2="272" y2="22"/><line class="g-edge" x1="206" y1="70" x2="280" y2="118"/><line class="g-edge" x1="206" y1="70" x2="210" y2="154"/><line class="g-edge" x1="206" y1="70" x2="160" y2="16"/><line class="g-edge" x1="96" y1="86" x2="210" y2="154"/><circle class="g-node big" cx="96" cy="86" r="11"/><circle class="g-node big" cx="206" cy="70" r="11"/><circle class="g-node" cx="24" cy="34" r="7"/><circle class="g-node" cx="30" cy="140" r="7"/><circle class="g-node" cx="110" cy="156" r="7"/><circle class="g-node" cx="60" cy="14" r="7"/><circle class="g-node" cx="272" cy="22" r="7"/><circle class="g-node" cx="280" cy="118" r="7"/><circle class="g-node" cx="210" cy="154" r="7"/><circle class="g-node" cx="160" cy="16" r="7"/></svg><!--/svg--><h3>Flights</h3><figcaption>Airports, joined by routes; two hubs</figcaption></figure>
+    <figure><!--svg:friends--><svg viewBox="0 0 300 170" role="img" aria-label="Two friend groups joined through one person"><line class="g-edge" x1="30" y1="50" x2="78" y2="22"/><line class="g-edge" x1="30" y1="50" x2="96" y2="82"/><line class="g-edge" x1="78" y1="22" x2="96" y2="82"/><line class="g-edge" x1="96" y1="82" x2="40" y2="128"/><line class="g-edge" x1="30" y1="50" x2="40" y2="128"/><line class="g-edge" x1="96" y1="82" x2="150" y2="86"/><line class="g-edge" x1="150" y1="86" x2="206" y2="82"/><line class="g-edge" x1="206" y1="82" x2="262" y2="30"/><line class="g-edge" x1="206" y1="82" x2="272" y2="120"/><line class="g-edge" x1="262" y1="30" x2="272" y2="120"/><line class="g-edge" x1="272" y1="120" x2="222" y2="150"/><line class="g-edge" x1="206" y1="82" x2="222" y2="150"/><circle class="g-node" cx="30" cy="50" r="7"/><circle class="g-node" cx="78" cy="22" r="7"/><circle class="g-node" cx="96" cy="82" r="7"/><circle class="g-node" cx="40" cy="128" r="7"/><circle class="g-node big" cx="150" cy="86" r="11"/><circle class="g-node" cx="206" cy="82" r="7"/><circle class="g-node" cx="262" cy="30" r="7"/><circle class="g-node" cx="272" cy="120" r="7"/><circle class="g-node" cx="222" cy="150" r="7"/></svg><!--/svg--><h3>This classroom</h3><figcaption>People, joined by who knew whom</figcaption></figure>
+  </div>
+  <aside>Quick activity: hands up if you knew at least three people here before today. Those are the hubs of our classroom network. The person who links two groups is the bridge. Every question we ask about streets works in each of these worlds.</aside>
+</section>
+
+<section class="slide" id="complex" data-part="Part 1: from maps to networks">
   <h2>The whole does what no part does</h2>
   <div class="two">
     <div class="col mid">
@@ -78,39 +139,24 @@
       </div>
     </div>
   </div>
-  <aside>You already study complex systems. A network is simply how we write down which parts interact with which.</aside>
+  <aside>You already study complex systems: watersheds, cities, forests. What they share is many parts and many interactions, and behaviour that belongs to the whole. A network is how we write down which parts interact with which. The next slide shows it on our own streets.</aside>
 </section>
 
-<section class="slide" id="worlds" data-part="Part 1: complex systems">
-  <div class="head">
-    <h2>Same structure, different worlds</h2>
-    <p class="def">A <b>graph</b> is nodes (the things) and edges (the connections). That is all the notation we need today.</p>
-  </div>
-  <div class="grid6">
-    <figure><!--svg:rivers--><svg viewBox="0 0 300 170" role="img" aria-label="A river network: streams join at confluences and flow to one outlet"><line class="g-river" x1="30" y1="22" x2="68" y2="58" stroke-width="3"/><line class="g-river" x1="92" y1="14" x2="68" y2="58" stroke-width="3"/><line class="g-river" x1="68" y1="58" x2="88" y2="116" stroke-width="5"/><line class="g-river" x1="22" y1="98" x2="88" y2="116" stroke-width="3"/><line class="g-river" x1="150" y1="18" x2="190" y2="58" stroke-width="3"/><line class="g-river" x1="214" y1="14" x2="190" y2="58" stroke-width="3"/><line class="g-river" x1="190" y1="58" x2="226" y2="112" stroke-width="5"/><line class="g-river" x1="276" y1="52" x2="226" y2="112" stroke-width="3"/><line class="g-river" x1="88" y1="116" x2="160" y2="154" stroke-width="8"/><line class="g-river" x1="226" y1="112" x2="160" y2="154" stroke-width="8"/><circle class="g-node" cx="30" cy="22" r="7"/><circle class="g-node" cx="92" cy="14" r="7"/><circle class="g-node" cx="22" cy="98" r="7"/><circle class="g-node" cx="150" cy="18" r="7"/><circle class="g-node" cx="214" cy="14" r="7"/><circle class="g-node" cx="276" cy="52" r="7"/><circle class="g-node" cx="68" cy="58" r="7"/><circle class="g-node" cx="88" cy="116" r="7"/><circle class="g-node" cx="190" cy="58" r="7"/><circle class="g-node" cx="226" cy="112" r="7"/><circle class="g-node big" cx="160" cy="154" r="11"/></svg><!--/svg--><h3>Rivers</h3><figcaption>Confluences, joined by river reaches</figcaption></figure>
-    <figure><!--svg:streets--><svg viewBox="0 0 300 170" role="img" aria-label="A street grid: intersections joined by street segments"><line class="g-edge" x1="36" y1="30" x2="112" y2="30"/><line class="g-edge" x1="36" y1="30" x2="36" y2="88"/><line class="g-edge" x1="36" y1="88" x2="112" y2="88"/><line class="g-edge" x1="36" y1="88" x2="36" y2="146"/><line class="g-edge" x1="36" y1="146" x2="112" y2="146"/><line class="g-edge" x1="112" y1="30" x2="188" y2="30"/><line class="g-edge" x1="112" y1="30" x2="112" y2="88"/><line class="g-edge" x1="112" y1="88" x2="112" y2="146"/><line class="g-edge" x1="112" y1="146" x2="188" y2="146"/><line class="g-edge" x1="188" y1="30" x2="264" y2="30"/><line class="g-edge" x1="188" y1="30" x2="188" y2="88"/><line class="g-edge" x1="188" y1="88" x2="264" y2="88"/><line class="g-edge" x1="188" y1="88" x2="188" y2="146"/><line class="g-edge" x1="188" y1="146" x2="264" y2="146"/><line class="g-edge" x1="264" y1="88" x2="264" y2="146"/><circle class="g-node" cx="36" cy="30" r="7"/><circle class="g-node" cx="36" cy="88" r="7"/><circle class="g-node" cx="36" cy="146" r="7"/><circle class="g-node" cx="112" cy="30" r="7"/><circle class="g-node" cx="112" cy="88" r="7"/><circle class="g-node" cx="112" cy="146" r="7"/><circle class="g-node" cx="188" cy="30" r="7"/><circle class="g-node" cx="188" cy="88" r="7"/><circle class="g-node" cx="188" cy="146" r="7"/><circle class="g-node" cx="264" cy="30" r="7"/><circle class="g-node" cx="264" cy="88" r="7"/><circle class="g-node" cx="264" cy="146" r="7"/></svg><!--/svg--><h3>Streets</h3><figcaption>Intersections, joined by street segments</figcaption></figure>
-    <figure><!--svg:habitat--><svg viewBox="0 0 300 170" role="img" aria-label="Habitat patches of different sizes linked by corridors"><line class="g-edge" x1="40" y1="40" x2="110" y2="28"/><line class="g-edge" x1="40" y1="40" x2="82" y2="108"/><line class="g-edge" x1="110" y1="28" x2="166" y2="84"/><line class="g-edge" x1="82" y1="108" x2="166" y2="84"/><line class="g-edge" x1="166" y1="84" x2="232" y2="40"/><line class="g-edge" x1="166" y1="84" x2="170" y2="150"/><line class="g-edge" x1="170" y1="150" x2="262" y2="126"/><line class="g-edge" x1="82" y1="108" x2="28" y2="142"/><line class="g-edge" x1="232" y1="40" x2="262" y2="126"/><circle class="g-node" cx="40" cy="40" r="13"/><circle class="g-node" cx="110" cy="28" r="8"/><circle class="g-node" cx="82" cy="108" r="15"/><circle class="g-node" cx="166" cy="84" r="10"/><circle class="g-node" cx="232" cy="40" r="14"/><circle class="g-node" cx="262" cy="126" r="9"/><circle class="g-node" cx="170" cy="150" r="7"/><circle class="g-node" cx="28" cy="142" r="7"/></svg><!--/svg--><h3>Habitats</h3><figcaption>Forest patches, joined by corridors</figcaption></figure>
-    <figure><!--svg:foodweb--><svg viewBox="0 0 300 170" role="img" aria-label="A food web: arrows from each species to the one that eats it"><line class="g-edge" x1="51.1" y1="143.1" x2="57.2" y2="103.8"/><path class="g-arrow" d="M58.6,94.9 L62.2,104.6 L52.3,103.0 Z"/><line class="g-edge" x1="55.9" y1="146.2" x2="134.8" y2="95.7"/><path class="g-arrow" d="M142.4,90.9 L137.5,99.9 L132.1,91.5 Z"/><line class="g-edge" x1="150.0" y1="143.0" x2="150.0" y2="104.0"/><path class="g-arrow" d="M150.0,95.0 L155.0,104.0 L145.0,104.0 Z"/><line class="g-edge" x1="244.1" y1="146.2" x2="165.2" y2="95.7"/><path class="g-arrow" d="M157.6,90.9 L167.9,91.5 L162.5,99.9 Z"/><line class="g-edge" x1="248.9" y1="143.1" x2="242.8" y2="103.8"/><path class="g-arrow" d="M241.4,94.9 L247.7,103.0 L237.8,104.6 Z"/><line class="g-edge" x1="63.7" y1="80.1" x2="90.5" y2="37.3"/><path class="g-arrow" d="M95.2,29.6 L94.7,39.9 L86.2,34.6 Z"/><line class="g-edge" x1="145.7" y1="80.5" x2="111.1" y2="36.2"/><path class="g-arrow" d="M105.5,29.1 L115.0,33.1 L107.1,39.3 Z"/><line class="g-edge" x1="154.3" y1="80.5" x2="188.9" y2="36.2"/><path class="g-arrow" d="M194.5,29.1 L192.9,39.3 L185.0,33.1 Z"/><line class="g-edge" x1="236.3" y1="80.1" x2="209.5" y2="37.3"/><path class="g-arrow" d="M204.8,29.6 L213.8,34.6 L205.3,39.9 Z"/><circle class="g-node" cx="50" cy="150" r="7"/><circle class="g-node" cx="150" cy="150" r="7"/><circle class="g-node" cx="250" cy="150" r="7"/><circle class="g-node" cx="60" cy="86" r="7"/><circle class="g-node" cx="150" cy="86" r="7"/><circle class="g-node" cx="240" cy="86" r="7"/><circle class="g-node" cx="100" cy="22" r="7"/><circle class="g-node" cx="200" cy="22" r="7"/></svg><!--/svg--><h3>Food webs</h3><figcaption>Species, joined by who eats whom</figcaption></figure>
-    <figure><!--svg:flights--><svg viewBox="0 0 300 170" role="img" aria-label="Flight routes: two hub airports carry most connections"><line class="g-edge" x1="96" y1="86" x2="206" y2="70"/><line class="g-edge" x1="96" y1="86" x2="24" y2="34"/><line class="g-edge" x1="96" y1="86" x2="30" y2="140"/><line class="g-edge" x1="96" y1="86" x2="110" y2="156"/><line class="g-edge" x1="96" y1="86" x2="60" y2="14"/><line class="g-edge" x1="96" y1="86" x2="160" y2="16"/><line class="g-edge" x1="206" y1="70" x2="272" y2="22"/><line class="g-edge" x1="206" y1="70" x2="280" y2="118"/><line class="g-edge" x1="206" y1="70" x2="210" y2="154"/><line class="g-edge" x1="206" y1="70" x2="160" y2="16"/><line class="g-edge" x1="96" y1="86" x2="210" y2="154"/><circle class="g-node big" cx="96" cy="86" r="11"/><circle class="g-node big" cx="206" cy="70" r="11"/><circle class="g-node" cx="24" cy="34" r="7"/><circle class="g-node" cx="30" cy="140" r="7"/><circle class="g-node" cx="110" cy="156" r="7"/><circle class="g-node" cx="60" cy="14" r="7"/><circle class="g-node" cx="272" cy="22" r="7"/><circle class="g-node" cx="280" cy="118" r="7"/><circle class="g-node" cx="210" cy="154" r="7"/><circle class="g-node" cx="160" cy="16" r="7"/></svg><!--/svg--><h3>Flights</h3><figcaption>Airports, joined by routes; two hubs</figcaption></figure>
-    <figure><!--svg:friends--><svg viewBox="0 0 300 170" role="img" aria-label="Two friend groups joined through one person"><line class="g-edge" x1="30" y1="50" x2="78" y2="22"/><line class="g-edge" x1="30" y1="50" x2="96" y2="82"/><line class="g-edge" x1="78" y1="22" x2="96" y2="82"/><line class="g-edge" x1="96" y1="82" x2="40" y2="128"/><line class="g-edge" x1="30" y1="50" x2="40" y2="128"/><line class="g-edge" x1="96" y1="82" x2="150" y2="86"/><line class="g-edge" x1="150" y1="86" x2="206" y2="82"/><line class="g-edge" x1="206" y1="82" x2="262" y2="30"/><line class="g-edge" x1="206" y1="82" x2="272" y2="120"/><line class="g-edge" x1="262" y1="30" x2="272" y2="120"/><line class="g-edge" x1="272" y1="120" x2="222" y2="150"/><line class="g-edge" x1="206" y1="82" x2="222" y2="150"/><circle class="g-node" cx="30" cy="50" r="7"/><circle class="g-node" cx="78" cy="22" r="7"/><circle class="g-node" cx="96" cy="82" r="7"/><circle class="g-node" cx="40" cy="128" r="7"/><circle class="g-node big" cx="150" cy="86" r="11"/><circle class="g-node" cx="206" cy="82" r="7"/><circle class="g-node" cx="262" cy="30" r="7"/><circle class="g-node" cx="272" cy="120" r="7"/><circle class="g-node" cx="222" cy="150" r="7"/></svg><!--/svg--><h3>This classroom</h3><figcaption>People, joined by who knew whom</figcaption></figure>
-  </div>
-  <aside>Quick activity: hands up if you knew at least three people here before today. Those are the hubs of our classroom network. The person who links two groups is the bridge. Every question we ask about streets works in each of these worlds.</aside>
-</section>
-
-<section class="slide mapped" id="meet" data-part="Part 1: complex systems">
+<section class="slide mapped" id="flow" data-part="Part 1: from maps to networks">
   <div class="split">
     <div class="col">
-      <h2>Our network: the streets around INPE</h2>
-      <p class="def">Every dot is an intersection, every line a street segment you can drive. A 2&nbsp;×&nbsp;2&nbsp;km square from OpenStreetMap.</p>
-      <div class="cell" data-cell="intro"></div>
-      <p class="note">Edit the code and press Run. The first result was computed before class, so nothing waits on the Wi-Fi.</p>
+      <h2>No driver plans the traffic</h2>
+      <p class="def">Every trip between every pair of junctions takes its own shortest route. Darker streets carry more of those trips.</p>
+      <div class="metrics" id="flowmetrics"></div>
+      <p class="note">Block a street. The trips find other ways, and the busy streets change somewhere else. Change one part and the whole reorganises.</p>
     </div>
-    <div class="map" data-net="inpe" data-cell="intro"></div>
+    <div class="map" id="flowmap"><div class="hint">Click a street to block or reopen it</div></div>
   </div>
-  <aside>Show that the code is short and readable. Students can try: print(G.number_of_nodes()). The network is the drivable streets only: footpaths inside the campus are left out, because cars are what a blocked road stops.</aside>
+  <aside>Each trip is selfish: it only takes its own shortest route. Nobody decides which street gets busy; it comes out of the whole arrangement. Block the labelled street and watch the label jump to another one, often far from where you clicked. This is what we mean by a complex system. In Part 2 we give this measure its name, betweenness.</aside>
 </section>
 
-<!-- ============ PART 2 ============ -->
+
+<!-- ============ PART 2: FIVE QUESTIONS ============ -->
 <section class="slide night centre" id="part2" data-part="Part 2: five questions">
   <h2>Five questions to ask any network</h2>
   <table>
@@ -118,10 +164,10 @@
     <tr><td class="n"><span class="no">1</span></td><td class="q">Where are the hubs?</td><td class="m">Degree</td><td>Where one failure is felt by many streets</td></tr>
     <tr><td class="n"><span class="no">2</span></td><td class="q">What is the best route?</td><td class="m">Shortest path</td><td>How long the detour is</td></tr>
     <tr><td class="n"><span class="no">3</span></td><td class="q">Where are the chokepoints?</td><td class="m">Betweenness</td><td>Which roads to protect first</td></tr>
-    <tr><td class="n"><span class="no">4</span></td><td class="q">What gets cut off?</td><td class="m">Components</td><td>Who is isolated</td></tr>
-    <tr><td class="n"><span class="no">5</span></td><td class="q">How far does it spread?</td><td class="m">Reach</td><td>How far damage, or help, can travel</td></tr>
+    <tr><td class="n"><span class="no">4</span></td><td class="q">How far does it spread?</td><td class="m">Reach</td><td>How far damage, or help, can travel</td></tr>
+    <tr><td class="n"><span class="no">5</span></td><td class="q">What gets cut off?</td><td class="m">Components</td><td>Who is isolated</td></tr>
   </table>
-  <aside>The plan for the next half hour. Each question gets one measure, one map and five lines of Python.</aside>
+  <aside>Five questions, from the smallest view to the whole: one junction, two points, every trip, everything near a start, and finally the pieces left after a break. Each gets one measure, one map and five lines of Python.</aside>
 </section>
 
 <section class="slide mapped" id="q-degree" data-part="Part 2: five questions">
@@ -154,7 +200,7 @@
   <div class="split">
     <div class="col">
       <h2><span class="no">3</span>Where are the chokepoints?</h2>
-      <p class="def"><b>Betweenness</b>: the share of all shortest routes that use a segment. Block a high one and many trips must detour.</p>
+      <p class="def"><b>Betweenness</b>: the share of all shortest routes that use a segment. The busy streets from Part 1, now with a name.</p>
       <div class="cell" data-cell="betweenness"></div>
       <p class="note">In a disaster: which roads to protect first.</p>
     </div>
@@ -163,23 +209,10 @@
   <aside>The darkest segments carry the most routes; the labelled one carries the most of all. Ask: which of these would you close for maintenance last? Keep it in mind for the next slide.</aside>
 </section>
 
-<section class="slide mapped" id="q-cut" data-part="Part 2: five questions">
-  <div class="split">
-    <div class="col">
-      <h2><span class="no">4</span>What gets cut off?</h2>
-      <p class="def"><b>Components</b>: the pieces that can still reach each other. Three blocked segments here cut off 94 intersections.</p>
-      <div class="cell" data-cell="components"></div>
-      <p class="note">In a disaster: who is isolated.</p>
-    </div>
-    <div class="map" data-net="inpe" data-cell="components" data-mode="block"><div class="hint">Click segments to block or reopen</div></div>
-  </div>
-  <aside>The São Sebastião question, on our own streets: two segments of Avenida dos Astronautas and one of Rua Saturno. Let students reopen one and block others, and see which matter and which do not. Most single blocks change nothing: there is a way around. That is robustness.</aside>
-</section>
-
 <section class="slide mapped" id="q-spread" data-part="Part 2: five questions">
   <div class="split">
     <div class="col">
-      <h2><span class="no">5</span>How far does it spread?</h2>
+      <h2><span class="no">4</span>How far does it spread?</h2>
       <p class="def"><b>Reach</b>: the places within 1, 2, 3… steps of a start. Change cutoff=6 and run again.</p>
       <div class="cell" data-cell="spread"></div>
       <p class="note">In a disaster: how far damage, or help, can travel.</p>
@@ -189,6 +222,19 @@
   <aside>Try cutoff=3 and cutoff=12. Real disease or pollution models give each link a probability, but the shape of the network still sets the speed.</aside>
 </section>
 
+<section class="slide mapped" id="q-cut" data-part="Part 2: five questions">
+  <div class="split">
+    <div class="col">
+      <h2><span class="no">5</span>What gets cut off?</h2>
+      <p class="def"><b>Components</b>: the pieces that can still reach each other. Three blocked segments here cut off 94 intersections.</p>
+      <div class="cell" data-cell="components"></div>
+      <p class="note">In a disaster: who is isolated.</p>
+    </div>
+    <div class="map" data-net="inpe" data-cell="components" data-mode="block"><div class="hint">Click segments to block or reopen</div></div>
+  </div>
+  <aside>This sets up Part 3: two segments of Avenida dos Astronautas and one of Rua Saturno. Let students reopen one and block others, and see which matter and which do not. Most single blocks change nothing: there is a way around. That is robustness.</aside>
+</section>
+
 <section class="slide" id="other" data-part="Part 2: five questions">
   <h2>Same five questions, other worlds</h2>
   <table>
@@ -196,20 +242,75 @@
     <tr><td class="q">Hubs</td><td>Big junctions</td><td>Confluences</td><td>Keystone species</td><td>Popular people</td></tr>
     <tr><td class="q">Best route</td><td>Navigation</td><td>Flow paths</td><td>Migration routes</td><td>Six degrees of separation</td></tr>
     <tr><td class="q">Chokepoints</td><td>Bridges, mountain passes</td><td>A basin’s single outlet</td><td>Wildlife corridors</td><td>Brokers between groups</td></tr>
-    <tr><td class="q">Cut off</td><td>Isolated villages</td><td>Reaches behind a dam</td><td>Habitat fragments</td><td>Isolated groups</td></tr>
     <tr><td class="q">Spread</td><td>Traffic jams</td><td>Pollutants downstream</td><td>Invasive species</td><td>Rumours, disease</td></tr>
+    <tr><td class="q">Cut off</td><td>Isolated villages</td><td>Reaches behind a dam</td><td>Habitat fragments</td><td>Isolated groups</td></tr>
   </table>
   <p class="lead">Same code, any network: swap the streets for rivers or species and every line still runs.</p>
 </section>
 
-<!-- ============ PART 3 ============ -->
-<section class="slide night statement" id="part3" data-part="Part 3: my research">
-  <h1>Which streets can a city not afford to lose?</h1>
-  <p class="lead">My research: robustness in 18 cities, with one-way streets taken seriously.</p>
+
+<!-- ============ PART 3: WHEN THINGS BREAK ============ -->
+<section class="slide night statement" id="question" data-part="Part 3: when things break">
+  <h1>When a road is blocked, who gets cut off?</h1>
+  <p class="lead">A landslide, a flood, a crash: the network decides how much it costs.</p>
+  <aside>Now we use the five questions for something that matters. Any hazard will do: a landslide, a flood, a crash, roadworks.</aside>
+</section>
+
+<section class="slide" id="hazard" data-part="Part 3: when things break">
+  <h2>The same two landslides, two different networks</h2>
+  <div class="figpair draw">
+    <figure><!--svg:coastroad--><svg viewBox="0 0 300 156" role="img" aria-label="A coast road with two blocks: the two villages between them are cut off"><line class="g-edge" x1="24.0" y1="66" x2="74.4" y2="90"/><line class="g-cut" x1="74.4" y1="90" x2="124.8" y2="66"/><line class="g-edge" x1="124.8" y1="66" x2="175.2" y2="90"/><line class="g-cut" x1="175.2" y1="90" x2="225.6" y2="66"/><line class="g-edge" x1="225.6" y1="66" x2="276.0" y2="90"/><path class="g-x" d="M91.6,70.0 L107.6,86.0 M107.6,70.0 L91.6,86.0"/><path class="g-x" d="M192.39999999999998,70.0 L208.39999999999998,86.0 M208.39999999999998,70.0 L192.39999999999998,86.0"/><circle class="g-node big" cx="24.0" cy="66" r="11"/><circle class="g-node" cx="74.4" cy="90" r="7"/><circle class="g-node off" cx="124.8" cy="66" r="7"/><circle class="g-node off" cx="175.2" cy="90" r="7"/><circle class="g-node" cx="225.6" cy="66" r="7"/><circle class="g-node big" cx="276.0" cy="90" r="11"/></svg><!--/svg--><h3>A coast road</h3><figcaption>One road between the sea and the hills. Two blocks isolate every village between them.</figcaption></figure>
+    <figure><!--svg:gridblock--><svg viewBox="0 0 300 156" role="img" aria-label="A street grid with the same two blocks: everyone still has a way around"><line class="g-edge" x1="24" y1="20" x2="108" y2="20"/><line class="g-cut" x1="24" y1="78" x2="108" y2="78"/><line class="g-edge" x1="24" y1="136" x2="108" y2="136"/><line class="g-edge" x1="108" y1="20" x2="192" y2="20"/><line class="g-edge" x1="108" y1="78" x2="192" y2="78"/><line class="g-edge" x1="108" y1="136" x2="192" y2="136"/><line class="g-edge" x1="192" y1="20" x2="276" y2="20"/><line class="g-cut" x1="192" y1="78" x2="276" y2="78"/><line class="g-edge" x1="192" y1="136" x2="276" y2="136"/><line class="g-edge" x1="24" y1="20" x2="24" y2="78"/><line class="g-edge" x1="24" y1="78" x2="24" y2="136"/><line class="g-edge" x1="108" y1="20" x2="108" y2="78"/><line class="g-edge" x1="108" y1="78" x2="108" y2="136"/><line class="g-edge" x1="192" y1="20" x2="192" y2="78"/><line class="g-edge" x1="192" y1="78" x2="192" y2="136"/><line class="g-edge" x1="276" y1="20" x2="276" y2="78"/><line class="g-edge" x1="276" y1="78" x2="276" y2="136"/><path class="g-x" d="M58.0,70.0 L74.0,86.0 M74.0,70.0 L58.0,86.0"/><path class="g-x" d="M226.0,70.0 L242.0,86.0 M242.0,70.0 L226.0,86.0"/><circle class="g-node" cx="24" cy="20" r="7"/><circle class="g-node big" cx="24" cy="78" r="11"/><circle class="g-node" cx="24" cy="136" r="7"/><circle class="g-node" cx="108" cy="20" r="7"/><circle class="g-node" cx="108" cy="78" r="7"/><circle class="g-node" cx="108" cy="136" r="7"/><circle class="g-node" cx="192" cy="20" r="7"/><circle class="g-node" cx="192" cy="78" r="7"/><circle class="g-node" cx="192" cy="136" r="7"/><circle class="g-node" cx="276" cy="20" r="7"/><circle class="g-node big" cx="276" cy="78" r="11"/><circle class="g-node" cx="276" cy="136" r="7"/></svg><!--/svg--><h3>A street grid</h3><figcaption>The same two blocks. Everyone still has a way around, only longer.</figcaption></figure>
+  </div>
+  <p class="lead">The hazard is the landslide. The damage depends on the network it falls on.</p>
+  <aside>Same hazard, same number of blocks, very different outcomes. Disaster studies separate the hazard (the rain, the landslide) from the vulnerability of what it hits. Networks let us measure that second part before anything happens.</aside>
+</section>
+
+<section class="slide" id="vocab" data-part="Part 3: when things break">
+  <h2>Three words for what the network does next</h2>
+  <div class="cells3">
+    <div>
+      <!--svg:vulnerability--><svg viewBox="0 0 300 156" role="img" aria-label="One blocked segment cuts three places off from the rest"><line class="g-edge" x1="24" y1="74" x2="86" y2="74"/><line class="g-edge" x1="86" y1="74" x2="86" y2="132"/><line class="g-cut" x1="86" y1="74" x2="150" y2="74"/><line class="g-edge" x1="150" y1="74" x2="214" y2="24"/><line class="g-edge" x1="150" y1="74" x2="214" y2="124"/><line class="g-edge" x1="214" y1="24" x2="276" y2="74"/><line class="g-edge" x1="214" y1="124" x2="276" y2="74"/><path class="g-x" d="M110.0,66 L126.0,82 M126.0,66 L110.0,82"/><circle class="g-node off" cx="24" cy="74" r="7"/><circle class="g-node off" cx="86" cy="74" r="7"/><circle class="g-node off" cx="86" cy="132" r="7"/><circle class="g-node" cx="150" cy="74" r="7"/><circle class="g-node" cx="214" cy="24" r="7"/><circle class="g-node" cx="214" cy="124" r="7"/><circle class="g-node" cx="276" cy="74" r="7"/></svg><!--/svg-->
+      <h3>Vulnerability</h3>
+      <p class="q">What does one failure cost?</p>
+      <p class="m">Measured with betweenness and components</p>
+    </div>
+    <div>
+      <!--svg:robustness--><svg viewBox="0 0 300 156" role="img" aria-label="A grid with four blocked segments that still holds together in one piece"><line class="g-cut" x1="24" y1="20" x2="108" y2="20"/><line class="g-edge" x1="24" y1="78" x2="108" y2="78"/><line class="g-edge" x1="24" y1="136" x2="108" y2="136"/><line class="g-edge" x1="108" y1="20" x2="192" y2="20"/><line class="g-edge" x1="108" y1="78" x2="192" y2="78"/><line class="g-cut" x1="108" y1="136" x2="192" y2="136"/><line class="g-edge" x1="192" y1="20" x2="276" y2="20"/><line class="g-cut" x1="192" y1="78" x2="276" y2="78"/><line class="g-edge" x1="192" y1="136" x2="276" y2="136"/><line class="g-edge" x1="24" y1="20" x2="24" y2="78"/><line class="g-edge" x1="24" y1="78" x2="24" y2="136"/><line class="g-edge" x1="108" y1="20" x2="108" y2="78"/><line class="g-cut" x1="108" y1="78" x2="108" y2="136"/><line class="g-edge" x1="192" y1="20" x2="192" y2="78"/><line class="g-edge" x1="192" y1="78" x2="192" y2="136"/><line class="g-edge" x1="276" y1="20" x2="276" y2="78"/><line class="g-edge" x1="276" y1="78" x2="276" y2="136"/><path class="g-x" d="M102.0,101.0 L114.0,113.0 M114.0,101.0 L102.0,113.0"/><path class="g-x" d="M228.0,72.0 L240.0,84.0 M240.0,72.0 L228.0,84.0"/><path class="g-x" d="M60.0,14.0 L72.0,26.0 M72.0,14.0 L60.0,26.0"/><path class="g-x" d="M144.0,130.0 L156.0,142.0 M156.0,130.0 L144.0,142.0"/><circle class="g-node" cx="24" cy="20" r="7"/><circle class="g-node" cx="24" cy="78" r="7"/><circle class="g-node" cx="24" cy="136" r="7"/><circle class="g-node" cx="108" cy="20" r="7"/><circle class="g-node" cx="108" cy="78" r="7"/><circle class="g-node" cx="108" cy="136" r="7"/><circle class="g-node" cx="192" cy="20" r="7"/><circle class="g-node" cx="192" cy="78" r="7"/><circle class="g-node" cx="192" cy="136" r="7"/><circle class="g-node" cx="276" cy="20" r="7"/><circle class="g-node" cx="276" cy="78" r="7"/><circle class="g-node" cx="276" cy="136" r="7"/></svg><!--/svg-->
+      <h3>Robustness</h3>
+      <p class="q">How much can fail before the network falls apart?</p>
+      <p class="m">Measured as the share still connected as segments go</p>
+    </div>
+    <div>
+      <!--svg:resilience--><svg viewBox="0 0 300 156" role="img" aria-label="A blocked segment with a longer detour around it"><line class="g-edge" x1="24" y1="74" x2="86" y2="74"/><line class="g-edge" x1="86" y1="74" x2="86" y2="132"/><line class="g-edge" x1="86" y1="74" x2="150" y2="74"/><line class="g-cut" x1="150" y1="74" x2="214" y2="24"/><line class="g-edge" x1="150" y1="74" x2="214" y2="124"/><line class="g-edge" x1="214" y1="24" x2="276" y2="74"/><line class="g-edge" x1="214" y1="124" x2="276" y2="74"/><polyline class="g-detour" points="150,74 214,124 276,74 214,24"/><path class="g-x" d="M174.0,41.0 L190.0,57.0 M190.0,41.0 L174.0,57.0"/><circle class="g-node" cx="24" cy="74" r="7"/><circle class="g-node" cx="86" cy="74" r="7"/><circle class="g-node" cx="86" cy="132" r="7"/><circle class="g-node" cx="150" cy="74" r="7"/><circle class="g-node" cx="214" cy="24" r="7"/><circle class="g-node" cx="214" cy="124" r="7"/><circle class="g-node" cx="276" cy="74" r="7"/></svg><!--/svg-->
+      <h3>Resilience</h3>
+      <p class="q">Is there another way around, and how long is it?</p>
+      <p class="m">Measured with detours, and in Part 4 the Cost of Return</p>
+    </div>
+  </div>
+  <aside>The hazard is the landslide or the flood. These three words are about what the network does next. Vulnerability: one element; what does losing it cost? Robustness: many elements; how much can go before it breaks apart? Resilience is broader, the ability to absorb a shock and recover; what a network can offer it is redundancy, another way around. Static network measures cannot see recovery over time, but they can see whether a way back exists.</aside>
+</section>
+
+<section class="slide" id="hook" data-part="Part 3: when things break">
+  <div class="map" id="coastmap"><div class="hint">Click the road to block it, click again to reopen</div></div>
+  <div class="panel">
+    <h2>February 2023, São Sebastião</h2>
+    <p>Landslides blocked the SP-055 coastal road in several places. Before clicking: where would two blocks cut off the most villages?</p>
+    <div class="tally"><div>Villages cut off<b id="ncut">0</b></div><div>Road cut off<b id="kmcut">0 km</b></div></div>
+    <p id="cutlist">Every village still has a way out.</p>
+  </div>
+  <aside>Ask the room to predict first, then click. São Sebastião, 18 and 19 February 2023, during Carnival. Before class, check the official figures (deaths, rainfall in 24 h, days SP-055 stayed closed) with Defesa Civil SP; the slide deliberately states none. The roads are the real main roads from OpenStreetMap. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but it is isolated. What matters is the network, not the place.</aside>
+</section>
+
+
+<!-- ============ PART 4: MY RESEARCH ============ -->
+<section class="slide night statement" id="part3" data-part="Part 4: my research">
+  <h1>Could we have known before?</h1>
+  <p class="lead">My research: finding the streets a city cannot afford to lose, in 18 cities, with one-way streets taken seriously.</p>
   <aside>Until now every street worked both ways. Real streets do not.</aside>
 </section>
 
-<section class="slide mapped" id="q-oneway" data-part="Part 3: my research">
+<section class="slide mapped" id="q-oneway" data-part="Part 4: my research">
   <div class="split">
     <div class="col">
       <h2>The way back can be longer</h2>
@@ -221,7 +322,7 @@
   <aside>Everyone who drives in São José dos Campos has felt this. In a disaster it matters twice: rescue has to get in, and people have to get out, and those can be different routes.</aside>
 </section>
 
-<section class="slide" id="cor-def" data-part="Part 3: my research">
+<section class="slide" id="cor-def" data-part="Part 4: my research">
   <div class="two">
     <div class="col">
       <h2>Cost of Return</h2>
@@ -237,7 +338,7 @@
   <aside>In the toy grid, the edge from 15 to 11 scores highest: 11 and 15 are neighbours in space but far apart in the network. Betweenness looks at flow; Cost of Return looks at cycles. It is a measure of redundancy, the part of resilience a network can show.</aside>
 </section>
 
-<section class="slide mapped" id="cor-live" data-part="Part 3: my research">
+<section class="slide mapped" id="cor-live" data-part="Part 4: my research">
   <div class="split">
     <div class="col">
       <h2>Cost of Return around INPE</h2>
@@ -249,7 +350,7 @@
   <aside>The definition is a few lines of networkx: from each junction, one Dijkstra search back. The paper is about doing this at city scale and testing what it predicts.</aside>
 </section>
 
-<section class="slide" id="method" data-part="Part 3: my research">
+<section class="slide" id="method" data-part="Part 4: my research">
   <h2>Testing 18 cities: remove, then measure</h2>
   <div class="route">
     <div><b>Gather</b><span>8 × 8 km of each city</span></div>
@@ -268,7 +369,7 @@
   <aside>This is robustness, measured. Lower is more fragmented; the Cost of Return boxes drop fastest. Random failures barely matter; targeted ones do. That is why knowing which segments to protect matters.</aside>
 </section>
 
-<section class="slide" id="sjc" data-part="Part 3: my research">
+<section class="slide" id="sjc" data-part="Part 4: my research">
   <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)">
     <div class="col">
       <h2>São José dos Campos breaks first</h2>
@@ -283,7 +384,7 @@
   <aside>This is our city. Ask students who live in the north or the east how many ways they have to reach the centre.</aside>
 </section>
 
-<section class="slide" id="grids" data-part="Part 3: my research">
+<section class="slide" id="grids" data-part="Part 4: my research">
   <h2>Grids hold together</h2>
   <div class="figpair">
     <figure><img class="framed" src="img/sp_divided.jpg" alt="São Paulo after the same removal, mostly one large piece" width="1271" height="1300"><figcaption><b>São Paulo, 80%</b> stays connected</figcaption></figure>
@@ -292,7 +393,7 @@
   <aside>Tight, uniform blocks and continuous avenues give many ways around any blocked segment.</aside>
 </section>
 
-<section class="slide" id="rank" data-part="Part 3: my research">
+<section class="slide" id="rank" data-part="Part 4: my research">
   <h2>Robustness follows the street layout</h2>
   <div class="two wide-left">
     <div class="bars" id="bars" role="img" aria-label="Share of each of 18 cities still connected after losing its top 10 percent Cost of Return segments"></div>
@@ -304,7 +405,7 @@
   </div>
 </section>
 
-<section class="slide centre" id="planning" data-part="Part 3: my research">
+<section class="slide centre" id="planning" data-part="Part 4: my research">
   <h2>Back to São Sebastião: what to do before</h2>
   <div class="cells3 fit">
     <div>
@@ -327,13 +428,14 @@
   <aside>Return to the opening question: much of it could have been known before, from the network alone.</aside>
 </section>
 
-<!-- ============ PART 4 ============ -->
-<section class="slide night statement" id="part4" data-part="Part 4: your turn">
+
+<!-- ============ PART 5: YOUR TURN ============ -->
+<section class="slide night statement" id="part4" data-part="Part 5: your turn">
   <h1>Your turn</h1>
   <p class="lead">Any place you know, any network you study.</p>
 </section>
 
-<section class="slide" id="streetnets" data-part="Part 4: your turn">
+<section class="slide" id="streetnets" data-part="Part 5: your turn">
   <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">
     <div class="col mid">
       <h2>StreetNets: the same analysis, no code</h2>
@@ -346,7 +448,7 @@
   <aside>Open the app a few minutes before this slide: the free Streamlit tier sleeps when nobody uses it. Centrality and robustness run in the local version: pip install git+https://github.com/gioguarnieri/Streetnets.git</aside>
 </section>
 
-<section class="slide mapped sn" id="lite" data-part="Part 4: your turn">
+<section class="slide mapped sn" id="lite" data-part="Part 5: your turn">
   <div class="split">
     <div class="col">
       <h2>Retrieve any area, right here</h2>
@@ -366,7 +468,7 @@
   <aside>Live download from OpenStreetMap through osmnx, inside the browser. Public servers can take 10 to 60 s; results are saved in each browser, so a second request is instant. Ask students to pick different places rather than all retrieving the same one at once.</aside>
 </section>
 
-<section class="slide" id="handson" data-part="Part 4: your turn">
+<section class="slide" id="handson" data-part="Part 5: your turn">
   <div class="two">
     <div class="col mid">
       <h2>Hands-on: 15 minutes</h2>
@@ -385,7 +487,7 @@
   <aside>Walk around. Collect two or three sentences to read aloud at the end.</aside>
 </section>
 
-<section class="slide" id="homework" data-part="Part 4: your turn">
+<section class="slide" id="homework" data-part="Part 5: your turn">
   <div class="two">
     <div class="col">
       <h2>Homework: compare two places</h2>
@@ -413,6 +515,8 @@ print(len(pieces), "pieces after removing 5 chokepoints")</pre>
   </div>
 </section>
 
+
+<!-- ============ CLOSE ============ -->
 <section class="slide night centre" id="takeaways" data-part="Close">
   <h2>Three things to keep</h2>
   <div class="cells3 fit">
@@ -425,7 +529,7 @@ print(len(pieces), "pieces after removing 5 chokepoints")</pre>
 <section class="slide night statement" id="thanks" data-part="Close">
   <h1>Thank you. Questions?</h1>
   <p class="lead">giovanniguarnierisoares@gmail.com<br><a href="https://streetnets.streamlit.app" target="_blank" rel="noopener">streetnets.streamlit.app</a></p>
-  <img class="logo" src="img/inpe_logo.png" alt="INPE" width="1100" height="300">
+  <img class="logo" src="img/inpe_logo_white.png" alt="INPE" width="1100" height="300">
 </section>
 
 </main>
@@ -433,7 +537,7 @@ print(len(pieces), "pieces after removing 5 chokepoints")</pre>
 <div id="pyst">Python: loading…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/cache.js?v=5"></script>
-<script src="deck.js?v=5"></script>
+<script src="data/cache.js?v=6"></script>
+<script src="deck.js?v=6"></script>
 </body>
 </html>

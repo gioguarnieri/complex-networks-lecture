@@ -128,8 +128,58 @@ def resilience():
     return svg("A blocked segment with a longer detour around it", body + nodes_svg(P), 156)
 
 
+# ---- from a map to a network: what each piece of street becomes ----
+def becomes():
+    return '<path class="g-becomes" d="M138,78 L162,78 M154,70 L162,78 L154,86"/>'
+
+
+def junction():
+    road = '<path class="g-road" d="M62,18 L62,138 M14,78 L110,78"/>'
+    P = {"c": (240, 78), "n": (240, 30), "s": (240, 126), "w": (192, 78), "e": (288, 78)}
+    body = road + becomes() + "".join(line(P, "c", k) for k in "nswe")
+    return svg("A crossroads on the map becomes one node with four edges", body + nodes_svg({"c": P["c"]}, r=9), 156)
+
+
+def segment():
+    road = '<path class="g-road" d="M16,112 C40,40 90,130 120,50"/><circle class="g-junction" cx="16" cy="112" r="9"/><circle class="g-junction" cx="120" cy="50" r="9"/>'
+    P = {"a": (194, 104), "b": (282, 52)}
+    lab = '<text class="g-label" x="252" y="104">182 m</text>'
+    return svg("A curving street segment becomes one straight edge that keeps its length", road + becomes() + line(P, "a", "b") + lab + nodes_svg(P), 156)
+
+
+def oneway():
+    road = '<path class="g-road" d="M14,78 L124,78"/><path class="g-paint" d="M44,78 L80,78 M70,70 L80,78 L70,86"/>'
+    P = {"a": (192, 78), "b": (284, 78)}
+    return svg("A one-way street becomes an arrow", road + becomes() + arrow(P, "a", "b") + nodes_svg(P), 156)
+
+
+# ---- the same two landslides on two networks ----
+def coastroad():
+    P = {f"v{i}": (24 + i * 50.4, 78 + (12 if i % 2 else -12)) for i in range(6)}
+    E = [(f"v{i}", f"v{i + 1}") for i in range(5)]
+    cuts = {("v1", "v2"), ("v3", "v4")}
+    body = "".join(line(P, a, b, "g-cut" if (a, b) in cuts else "g-edge") for a, b in E)
+    for a, b in cuts:
+        (x1, y1), (x2, y2) = P[a], P[b]
+        body += xmark((x1 + x2) / 2, (y1 + y2) / 2)
+    return svg("A coast road with two blocks: the two villages between them are cut off", body + nodes_svg(P, big=("v0", "v5"), off=("v2", "v3")), 156)
+
+
+def gridblock():
+    xs, ys = [24, 108, 192, 276], [20, 78, 136]
+    P = {f"{i}{j}": (x, y) for i, x in enumerate(xs) for j, y in enumerate(ys)}
+    E = [(f"{i}{j}", f"{i + 1}{j}") for i in range(3) for j in range(3)] + [(f"{i}{j}", f"{i}{j + 1}") for i in range(4) for j in range(2)]
+    cuts = {("01", "11"), ("21", "31")}
+    body = "".join(line(P, a, b, "g-cut" if (a, b) in cuts else "g-edge") for a, b in E)
+    for a, b in cuts:
+        (x1, y1), (x2, y2) = P[a], P[b]
+        body += xmark((x1 + x2) / 2, (y1 + y2) / 2)
+    return svg("A street grid with the same two blocks: everyone still has a way around", body + nodes_svg(P, big=("01", "31")), 156)
+
+
 DRAW = {"rivers": rivers, "streets": streets, "habitat": habitat, "foodweb": foodweb, "flights": flights,
-        "friends": friends, "vulnerability": vulnerability, "robustness": robustness, "resilience": resilience}
+        "friends": friends, "vulnerability": vulnerability, "robustness": robustness, "resilience": resilience,
+        "junction": junction, "segment": segment, "oneway": oneway, "coastroad": coastroad, "gridblock": gridblock}
 
 if __name__ == "__main__":
     path = os.path.join(HERE, "..", "index.html")

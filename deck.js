@@ -12,7 +12,7 @@ C.ink = tok("--color-ink"); C.paper = tok("--color-paper-3");
 const RAMP = [C.q1, C.q2, C.q3, C.q4];
 
 function baseLayer(map) {
-  L.tileLayer(TILES, {attribution: ATTR, maxNativeZoom: 16, maxZoom: 19}).addTo(map);
+  return L.tileLayer(TILES, {attribution: ATTR, maxNativeZoom: 16, maxZoom: 19}).addTo(map);
 }
 
 /* ---------------- slides ---------------- */
@@ -97,7 +97,7 @@ class NetMap {
     this.el = el; this.d = data; this.directed = !!directed;
     this.r = L.canvas({tolerance: 7, padding: .3});   // one canvas for every layer, so the top canvas never swallows clicks
     this.map = L.map(el, {zoomControl: true, attributionControl: true, preferCanvas: true, renderer: this.r, zoomSnap: .25});
-    baseLayer(this.map);
+    this.tiles = baseLayer(this.map);
     this.overlay = L.layerGroup().addTo(this.map);
     this.legend = document.createElement("div"); this.legend.className = "legend"; this.legend.hidden = true; el.appendChild(this.legend);
     this.draw();
@@ -241,6 +241,7 @@ class NetMap {
 function initMap(el) {
   if (el.id === "snmap") return;
   if (el.id === "coastmap") { initCoast(el); return; }
+  if (el.id in PART1) { PART1[el.id](el); return; }
   const cid = el.dataset.cell;
   if (maps[cid]) { maps[cid].show(); return; }
   const m = new NetMap(el, DATA[el.dataset.net], cid === "oneway" || cid === "cor"); maps[cid] = m;
@@ -265,7 +266,99 @@ function initMap(el) {
   setTimeout(() => { m.show(); m.map.fitBounds(m.bounds, {padding: [16, 16]}); const last = CELLS[cid].show.at(-1); if (last) m.apply(last, state[cid]); }, 30);
 }
 
-/* ---------------- the opening slide: São Paulo's north coast ---------------- */
+/* ---------------- Part 1: routes computed in the browser, no Python needed ---------------- */
+const ukey = (u, v) => u < v ? u + "-" + v : v + "-" + u;
+function adjOf(d, both) {                 // as a car drives (two-way streets are listed both ways), or every street both ways
+  const adj = new Map(d.nodes.map(([id]) => [id, []]));
+  for (const [, u, v, len] of d.edges) { adj.get(u).push([v, len]); if (both) adj.get(v).push([u, len]); }
+  return adj;
+}
+function dijkstra(adj, s, blocked) {
+  const dist = new Map([[s, 0]]), prev = new Map(), done = new Set(), order = [], open = new Set([s]);
+  while (open.size) {
+    let u = null, du = Infinity;
+    for (const k of open) { const dk = dist.get(k); if (dk < du) { du = dk; u = k; } }
+    open.delete(u); done.add(u); order.push(u);
+    for (const [v, len] of adj.get(u)) {
+      if (done.has(v) || (blocked && blocked.has(ukey(u, v)))) continue;
+      if (du + len < (dist.get(v) ?? Infinity)) { dist.set(v, du + len); prev.set(v, u); open.add(v); }
+    }
+  }
+  return {dist, prev, order};
+}
+// how many of all trips (every junction to every other, each on its own shortest route) use each street
+function tripShares(adj, blocked) {
+  const count = new Map(); let trips = 0;
+  for (const s of adj.keys()) {
+    const {prev, order} = dijkstra(adj, s, blocked), below = new Map();
+    for (let i = order.length - 1; i > 0; i--) {
+      const t = order[i], p = prev.get(t), b = (below.get(t) || 0) + 1;
+      below.set(p, (below.get(p) || 0) + b);
+      count.set(ukey(p, t), (count.get(ukey(p, t)) || 0) + b);
+    }
+    trips += order.length - 1;
+  }
+  return {count, trips};
+}
+const metricsHTML = rows => rows.map(([k, v]) => `<div>${esc(k)}<b>${esc(v)}</b></div>`).join("");
+const fitNet = m => setTimeout(() => { m.show(); m.map.fitBounds(m.bounds, {padding: [16, 16]}); }, 30);
+const part1 = {};
+const PART1 = {
+  arrivemap(el) {
+    if (part1.arrive) return part1.arrive.show();
+    const d = DATA.inpe, m = part1.arrive = new NetMap(el, d, true), adj = adjOf(d);
+    m.base.remove();                                          // a plain map: the network appears on the next slide
+    const near = ll => { let best, bd = Infinity; for (const id in m.pos) { const [a, b] = m.pos[id]; const dd = (a - ll[0]) ** 2 + (b - ll[1]) ** 2; if (dd < bd) { bd = dd; best = +id; } } return best; };
+    const goal = near([-23.2085, -45.8600]);
+    const draw = start => {
+      const {dist, prev} = dijkstra(adj, start), route = [goal];
+      while (route[0] !== start) route.unshift(prev.get(route[0]));
+      m.overlay.clearLayers();
+      L.polyline(m.path(route), {renderer: m.r, color: C.c1, weight: 6, opacity: 1, interactive: false}).addTo(m.overlay);
+      [[start, "You"], [goal, "INPE"]].forEach(([n, t]) => L.circleMarker(m.pos[n], {renderer: m.r, radius: 8, color: C.paper, weight: 3, fillColor: C.ink, fillOpacity: 1, interactive: false})
+        .bindTooltip(t, {permanent: true, direction: "top", offset: [0, -8], className: "pick-label"}).addTo(m.overlay));
+      document.getElementById("arrivemetrics").innerHTML = metricsHTML([["Distance", (dist.get(goal) / 1000).toFixed(1) + " km"], ["Junctions passed", String(route.length - 2)], ["Street segments", String(route.length - 1)]]);
+    };
+    m.map.on("click", ev => { const n = near([ev.latlng.lat, ev.latlng.lng]); if (n !== goal) draw(n); });
+    fitNet(m); draw(CELLS.path.state.picks[0]);
+  },
+  graphmap(el) {
+    if (part1.graph) return part1.graph.show();
+    const m = part1.graph = new NetMap(el, DATA.inpe, false);
+    for (const pl of m.lines) pl.geo = pl.getLatLngs();
+    const step = k => {
+      document.querySelectorAll("#graphsteps button").forEach(b => b.classList.toggle("ghost", +b.dataset.step !== k));
+      if (k === 2) m.tiles.remove(); else m.tiles.addTo(m.map);
+      el.classList.toggle("bare", k === 2);
+      if (k === 0) m.base.remove(); else m.base.addTo(m.map);
+      for (const pl of m.lines) { const [, u, v] = pl.e; pl.setLatLngs(k === 2 ? [m.pos[u], m.pos[v]] : pl.geo); pl.setStyle({color: C.net, weight: k === 2 ? 2.4 : 2}); }
+      for (const id in m.nodes) m.nodes[id].setStyle({radius: k === 2 ? 4 : 2.4});
+    };
+    document.querySelectorAll("#graphsteps button").forEach(b => b.onclick = () => step(+b.dataset.step));
+    fitNet(m); step(0);
+  },
+  flowmap(el) {
+    if (part1.flow) return part1.flow.show();
+    const d = DATA.inpe, m = part1.flow = new NetMap(el, d, false), adj = adjOf(d, true), blocked = new Set();
+    const draw = () => {
+      const {count, trips} = tripShares(adj, blocked);
+      const items = [...count].map(([k, c]) => { const [u, v] = k.split("-").map(Number); return [u, v, c / trips]; });
+      const top = items.reduce((a, b) => b[2] > a[2] ? b : a);
+      m.resetStyle();
+      m.values({kind: "values", on: "edges", items, label: "share of all trips", mark: [top[0], top[1]]});
+      for (const k of blocked) {
+        const [u, v] = k.split("-"), pl = m.edges[u + "-" + v]; if (!pl) continue;
+        L.polyline(pl.getLatLngs(), {color: C.halo, weight: 12, opacity: 1, interactive: false}).addTo(m.overlay);
+        L.polyline(pl.getLatLngs(), {color: C.ink, weight: 6, dashArray: "4 6", opacity: 1, interactive: false}).addTo(m.overlay);
+      }
+      document.getElementById("flowmetrics").innerHTML = metricsHTML([["Trips counted", trips.toLocaleString("en")], ["Busiest street carries", Math.round(100 * top[2]) + "%"], ["Streets blocked", String(blocked.size)]]);
+    };
+    m.onEdge = e => { const k = ukey(e[1], e[2]); blocked.has(k) ? blocked.delete(k) : blocked.add(k); draw(); };
+    fitNet(m); setTimeout(draw, 40);
+  },
+};
+
+/* ---------------- the São Sebastião case: São Paulo's north coast ---------------- */
 let coast = null;
 function initCoast(el) {
   if (coast) { coast.map.invalidateSize(); return; }
