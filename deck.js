@@ -31,6 +31,19 @@ document.addEventListener("keydown", e => {
   else if (e.key === "End") go(slides.length - 1);
   else if (e.key === "n" || e.key === "N") notes.classList.toggle("on");
 });
+// phones: swipe left/right, or tap the outer fifth of the screen; maps, code and forms keep their touches
+let t0 = null;
+const busy = el => el.closest(".map, #coast, .cell, form, a, button, input, select, textarea, #notes");
+document.addEventListener("touchstart", e => {
+  t0 = e.touches.length === 1 && !busy(e.target) ? {x: e.touches[0].clientX, y: e.touches[0].clientY} : null;
+}, {passive: true});
+document.addEventListener("touchend", e => {
+  if (!t0) return;
+  const p = e.changedTouches[0], dx = p.clientX - t0.x, dy = p.clientY - t0.y, w = innerWidth;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+  else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { if (p.clientX > 0.8 * w) go(cur + 1); else if (p.clientX < 0.2 * w) go(cur - 1); }
+  t0 = null;
+});
 
 /* ---------------- colours ---------------- */
 function mix(a, b, t) {
