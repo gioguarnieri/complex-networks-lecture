@@ -445,9 +445,13 @@ function initCoast(el) {
   addReset(map, () => { blocked.clear(); update(); fit(); });
   // the presenter can clear the text box off the map and bring it back
   const panel = el.parentElement.querySelector(".panel");
-  addButton(map, "Hide box", "Hide or show the text box", b => {
-    panel.hidden = !panel.hidden; b.textContent = panel.hidden ? "Show box" : "Hide box"; b.setAttribute("aria-pressed", panel.hidden);
-  });
+  const close = document.createElement("button");
+  close.type = "button"; close.className = "panel-close"; close.textContent = "×";
+  close.title = "Hide this box"; close.setAttribute("aria-label", "Hide this box");
+  panel.prepend(close);
+  const show = addButton(map, "Show box", "Bring the text box back", () => { panel.hidden = false; show.hidden = true; close.focus(); });
+  show.hidden = true;
+  close.onclick = () => { panel.hidden = true; show.hidden = false; show.focus(); };
   coast = {map, lines, pos, villages: d.villages}; el.coast = coast; setTimeout(fit, 30); update();
 }
 

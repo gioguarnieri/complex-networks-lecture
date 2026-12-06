@@ -271,3 +271,8 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .map-reset:hover { background: var(--color-paper-2); }
 .map-reset:active { background: var(--color-rule); }
 .map-reset:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+#hook .panel h2 { padding-right: 2.4rem; }
+.panel-close { position: absolute; top: .5rem; right: .5rem; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; background: transparent; color: var(--color-night-muted); font: 400 var(--text-lg)/1 var(--font-body); cursor: pointer; transition: color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
+.panel-close:hover { color: var(--color-night-ink); background: var(--color-night-rule); }
+.panel-close:active { background: var(--color-night); }
+.panel-close:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
