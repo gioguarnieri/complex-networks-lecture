@@ -294,3 +294,4 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .timeline button:hover { color: var(--color-night-ink); }
 .timeline button:active { border-top-color: var(--color-night-ink); }
 .timeline button:focus-visible { outline: 2px solid var(--color-accent-2); outline-offset: 2px; }
+.sn label.wide { grid-column: 1 / -1; }

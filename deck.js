@@ -676,11 +676,34 @@ function initLite() {
   let current = {data: DATA.inpe, stats: window.DECK_STATS.inpe};
   let box = null;
   const val = () => ({lat: +form.lat.value, lon: +form.lon.value, dist: +form.dist.value, kind: form.kind.value});
+  // the Place field: a name or address goes to OpenStreetMap's place search (Nominatim), "lat, lon" is used as typed
+  let placeDone = form.place.value, byName = false;
+  const coords = t => { const m = t.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/); return m ? [+m[1], +m[2]] : null; };
+  async function locate() {
+    const t = form.place.value.trim();
+    if (!t || t === placeDone) return true;
+    const c = coords(t);
+    if (c) { form.lat.value = c[0]; form.lon.value = c[1]; byName = false; status.textContent = "Using the coordinates as typed."; }
+    else {
+      status.textContent = "Looking the place up in OpenStreetMap…";
+      try {
+        const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=en&q=" + encodeURIComponent(t));
+        const j = await r.json();
+        if (!j.length) { status.textContent = "Could not find that place. Add the city or country, or click the map."; return false; }
+        form.lat.value = (+j[0].lat).toFixed(6); form.lon.value = (+j[0].lon).toFixed(6); byName = true;
+        status.textContent = "Found: " + j[0].display_name;
+      } catch { status.textContent = "Could not reach the place search. Click the map instead."; return false; }
+    }
+    placeDone = t; drawBox(); nm.map.setView([+form.lat.value, +form.lon.value], 15);
+    return true;
+  }
   function drawBox() {
     const {lat, lon, dist} = val(), dl = dist / 111320, dk = dl / Math.cos(lat * Math.PI / 180);
     if (box) box.remove();
     box = L.rectangle([[lat - dl, lon - dk], [lat + dl, lon + dk]], {color: C.ink, weight: 2, fill: false, dashArray: "6 6", interactive: false}).addTo(nm.map);
-    code.textContent = `import osmnx as ox\nG = ox.graph_from_point((${lat.toFixed(4)}, ${lon.toFixed(4)}),\n                        dist=${dist}, network_type="${val().kind}")`;
+    code.textContent = byName
+      ? `import osmnx as ox\nG = ox.graph_from_address(${JSON.stringify(placeDone)},\n                          dist=${dist}, network_type="${val().kind}")`
+      : `import osmnx as ox\nG = ox.graph_from_point((${lat.toFixed(4)}, ${lon.toFixed(4)}),\n                        dist=${dist}, network_type="${val().kind}")`;
   }
   function paint() {
     nm.resetStyle();
@@ -692,10 +715,15 @@ function initLite() {
     metrics.innerHTML = [["Intersections", s.nodes.toLocaleString("en")], ["Segments", s.edges.toLocaleString("en")], ["Street length", s.km + " km"], ["Group A", s.A + "%"], ["Group B", s.B + "%"], ["Group C", s.C + "%"]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
   }
   function load(res) { current = res; nm.d = res.data; nm.draw(); paint(); drawBox(); }
-  nm.map.on("click", ev => { form.lat.value = ev.latlng.lat.toFixed(6); form.lon.value = ev.latlng.lng.toFixed(6); drawBox(); });
-  ["dist", "kind", "lat", "lon"].forEach(k => form[k].addEventListener("change", drawBox));
+  nm.map.on("click", ev => {
+    form.lat.value = ev.latlng.lat.toFixed(6); form.lon.value = ev.latlng.lng.toFixed(6);
+    form.place.value = placeDone = `${ev.latlng.lat.toFixed(5)}, ${ev.latlng.lng.toFixed(5)}`; byName = false; drawBox();
+  });
+  ["dist", "kind"].forEach(k => form[k].addEventListener("change", drawBox));
+  form.place.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); locate(); } });
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
+    if (!(await locate())) return;
     const v = val(); if (v.dist > 1500) { status.textContent = "Keep the box at 1500 m or less so it stays fast."; return; }
     const key = `sn:${v.lat.toFixed(4)},${v.lon.toFixed(4)},${v.dist},${v.kind}`;
     let hit = null; try { hit = JSON.parse(localStorage.getItem(key)); } catch {}
@@ -719,9 +747,10 @@ function initLite() {
       status.textContent = `Chokepoints: darker carries more routes. ${((performance.now() - t0) / 1000).toFixed(1)} s`;
     } catch (e) { status.textContent = "Could not compute: " + e.message; }
   };
-  const status0 = status.textContent, form0 = val();
+  const status0 = status.textContent, form0 = val(), place0 = form.place.value;
   addReset(nm.map, () => {
     form.lat.value = form0.lat; form.lon.value = form0.lon; form.dist.value = form0.dist; form.kind.value = form0.kind;
+    form.place.value = placeDone = place0; byName = false;
     load({data: DATA.inpe, stats: window.DECK_STATS.inpe}); status.textContent = status0;
     nm.map.fitBounds(nm.bounds, {padding: [16, 16]});
   });

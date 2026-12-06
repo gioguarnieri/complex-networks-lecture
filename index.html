@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="deck.css?v=22">
+<link rel="stylesheet" href="deck.css?v=23">
 </head>
 <body>
 <main id="deck">
@@ -478,13 +478,13 @@
     <div class="col">
       <h2>Retrieve any area, right here</h2>
       <form id="snform">
-        <label>Latitude<input name="lat" type="number" step="0.000001" value="-23.2085" inputmode="decimal"></label>
-        <label>Longitude<input name="lon" type="number" step="0.000001" value="-45.8600" inputmode="decimal"></label>
+        <label class="wide">Place<input name="place" type="text" value="INPE, São José dos Campos" placeholder="A place name, an address, or lat, lon" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+        <input name="lat" type="hidden" value="-23.2085"><input name="lon" type="hidden" value="-45.8600">
         <label>Box size (metres from the centre)<input name="dist" type="number" min="100" max="1500" step="100" value="1000" inputmode="numeric"></label>
         <label>Network type<select name="kind"><option>drive</option><option>all</option><option>walk</option><option>bike</option></select></label>
         <div class="full"><button class="btn" type="submit">Retrieve data</button><button class="btn ghost" type="button" id="snbet">Find chokepoints</button></div>
       </form>
-      <p class="status" id="snstatus" role="status">Showing INPE (cached). Click the map to move the point.</p>
+      <p class="status" id="snstatus" role="status">Showing INPE (cached). Type a place and press Enter, or click the map.</p>
       <div class="metrics" id="snmetrics"></div>
       <pre class="snippet" id="sncode"></pre>
     </div>
@@ -562,8 +562,8 @@ print(round(100 * len(biggest) / len(U)), "% still connected")</pre>
 <div id="pyst">Python: loading…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/cache.js?v=22"></script>
-<script src="data/coast.js?v=22"></script>
-<script src="deck.js?v=22"></script>
+<script src="data/cache.js?v=23"></script>
+<script src="data/coast.js?v=23"></script>
+<script src="deck.js?v=23"></script>
 </body>
 </html>
