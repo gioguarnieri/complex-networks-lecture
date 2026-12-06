@@ -117,7 +117,7 @@ p, li { margin: 0; text-wrap: pretty; }
 #hook { padding: 0; }
 #hook .map { position: absolute; inset: 0; border: 0; }
 #hook .leaflet-container { cursor: crosshair; }
-#hook .hint { left: 3.4rem; right: auto; top: .9rem; }
+#hook .hint { left: 3.4rem; right: auto; top: .9rem; max-width: 44rem; }
 #hook .panel { position: absolute; left: 24rem; bottom: .9rem; z-index: 600; width: 31rem; display: flex; flex-direction: column; gap: var(--space-md); padding: 1.2rem 1.4rem 1.3rem; background: var(--color-ink); color: var(--color-night-ink); border: var(--rule-bar) solid var(--color-ink); box-shadow: var(--shadow-card); }
 #hook .panel h2 { color: var(--color-night-ink); font-size: var(--text-xl); }
 #hook .panel p { font-size: var(--text-sm); line-height: 1.5; color: var(--color-night-muted); }

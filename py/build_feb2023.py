@@ -1,22 +1,32 @@
-"""Add the real closures of 20 February 2023 to deck/data/coast.json, for the coast slide's "February 2023" button.
+"""Add the real road closures of 19 to 21 February 2023 to deck/data/coast.json, for the coast slide's "Simulate the disaster" button.
 
 Run from the deck folder, after build_coast.py:  python py/build_feb2023.py milestones.json
   milestones.json  OpenStreetMap km posts, from the Overpass API:
                    [out:json];node["highway"="milestone"](-23.90,-46.25,-23.55,-45.30);out;
 Then run build_cache.py, which bundles coast.json into data/cache.js.
 
-The closures are the total closures DER-SP (the state road department) posted on 20 February 2023,
-as reprinted by Diário do Transporte and Mobilidade Sampa. Each km marker is placed on the map
-by interpolating between the two nearest OpenStreetMap km posts along the same road.
+The closures and their times are DER-SP (the state road department) posts, as reprinted by Mobilidade Sampa
+(19, 20 and 22 Feb) and Diário do Transporte (21 Feb, 08:30). Times are when DER-SP posted, not when the slope fell.
+Left out: the km 178 flood (19 Feb, 10:39; no reopening was reported), the extension of the Toque-Toque closure
+to km 136 on the 20th (no network effect), and partial closures. Each km marker is placed on the map by
+interpolating between the two nearest OpenStreetMap km posts along the same road.
 """
 import heapq, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CLOSURES = [  # road, from km, to km, label, place
-    ("SP-055", 136.0, 142.0, "km 136–142", "Guaecá to Toque-Toque"),
-    ("SP-055", 157.0, 162.0, "km 157–162", "Maresias"),
-    ("SP-055", 174.5, 174.5, "km 174.5", "Praia Preta, by Juquehy"),
-    ("SP-098", 82.1, 82.1, "SP-098 km 82", "the Serra, Mogi-Bertioga"),
+CLOSURES = [  # id, road, from km, to km, label
+    ("k140", "SP-055", 140.0, 142.0, "km 140–142"),
+    ("k157", "SP-055", 157.0, 162.0, "km 157–162"),
+    ("k174", "SP-055", 174.5, 174.5, "km 174.5"),
+    ("k82", "SP-098", 82.1, 82.1, "SP-098 km 82"),
+]
+STEPS = [  # when DER-SP posted, what happened, the closures in force afterwards
+    ("19 Feb, 03:09", "SP-098 closes in the Serra at km 82: the road gave way.", ["k82"]),
+    ("19 Feb, 12:36", "Landslides, trees and rocks close SP-055 at Toque-Toque, km 140 to 142.", ["k82", "k140"]),
+    ("19 Feb, 15:16", "A landslide closes SP-055 at km 174.5, by Juquehy.", ["k82", "k140", "k174"]),
+    ("20 Feb, 11:03", "Another landslide closes the hill at Maresias, km 157 to 162.", ["k82", "k140", "k174", "k157"]),
+    ("20 Feb, 12:13", "Toque-Toque reopens for stop-and-go traffic.", ["k82", "k174", "k157"]),
+    ("21 Feb, 08:30", "Maresias reopens for stop-and-go. Km 174.5 stays closed.", ["k82", "k174"]),
 ]
 
 
@@ -124,7 +134,7 @@ def split_at(d, ref, ends, posts, ch, new_id):
 def main(ms_path):
     path = os.path.join(HERE, "..", "data", "coast.json")
     d = json.load(open(path))
-    if "feb2023" in d: sys.exit("coast.json already has the closures: run build_coast.py first, then this script once.")
+    if "disaster" in d or "feb2023" in d: sys.exit("coast.json already has the closures: run build_coast.py first, then this script once.")
     pos = {n: (x, y) for n, x, y in d["nodes"]}
     near = lambda lon, lat: min(pos, key=lambda n: (pos[n][0] - lon) ** 2 + (pos[n][1] - lat) ** 2)
     posts = []
@@ -137,26 +147,26 @@ def main(ms_path):
     new_id = -1
     for ref in ends:
         print(ref, "km posts used:", calibrate(d, ref, ends[ref], posts)[5])
-        for road, k1, k2, label, place in CLOSURES:
+        for cid, road, k1, k2, label in CLOSURES:
             if road != ref: continue
             at = calibrate(d, ref, ends[ref], posts)[4]
             ca, cb = at(k1), at(k2)
             if cb - ca < 1: ca, cb = ca - 150, cb + 150      # a point closure is drawn as 300 m of road
             for ch in (ca, cb):
                 if split_at(d, ref, ends[ref], posts, ch, new_id): new_id -= 1
-    out = []
+    out = {}
     for ref in ends:
         p, pts, c, seg_edge, at, _ = calibrate(d, ref, ends[ref], posts)
-        for road, k1, k2, label, place in CLOSURES:
+        for cid, road, k1, k2, label in CLOSURES:
             if road != ref: continue
             ca, cb = at(k1), at(k2)
             if cb - ca < 1: ca, cb = ca - 150, cb + 150
             edges = sorted({seg_edge[k] for k in range(len(seg_edge)) if c[k] >= ca - 20 and c[k + 1] <= cb + 20})
             cm = (ca + cb) / 2; k = max(j for j in range(len(c) - 1) if c[j] <= cm)
             lon, lat = to_lonlat(pts[k])
-            out.append({"label": label, "place": place, "edges": edges, "at": [lat, lon]})
-            print(f"  {label} ({place}): edges {edges}, {round(sum(d['edges'][i][2] for i in edges))} m")
-    d["feb2023"] = out
+            out[cid] = {"label": label, "edges": edges, "at": [lat, lon]}
+            print(f"  {label}: edges {edges}, {round(sum(d['edges'][i][2] for i in edges))} m")
+    d["disaster"] = {"closures": out, "steps": [{"when": w, "text": t, "closed": c} for w, t, c in STEPS]}
     json.dump(d, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(d["nodes"]), "nodes", len(d["edges"]), "edges", os.path.getsize(path) // 1024, "KB")
 
