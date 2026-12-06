@@ -14,6 +14,17 @@ const RAMP = [C.q1, C.q2, C.q3, C.q4];
 function baseLayer(map) {
   return L.tileLayer(TILES, {attribution: ATTR, maxNativeZoom: 16, maxZoom: 19}).addTo(map);
 }
+// every interactive map gets the same button, under the zoom controls: it puts the map back as the slide opened
+function addReset(map, fn) {
+  const Reset = L.Control.extend({options: {position: "topleft"}, onAdd() {
+    const b = L.DomUtil.create("button", "map-reset");
+    b.type = "button"; b.textContent = "Reset"; b.title = "Put this map back as it started";
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); fn(); });
+    return b;
+  }});
+  new Reset().addTo(map);
+}
 
 /* ---------------- slides ---------------- */
 const slides = [...document.querySelectorAll(".slide")];
@@ -245,6 +256,7 @@ function initMap(el) {
   const cid = el.dataset.cell;
   if (maps[cid]) { maps[cid].show(); return; }
   const m = new NetMap(el, DATA[el.dataset.net], cid === "oneway" || cid === "cor"); maps[cid] = m;
+  addReset(m.map, () => resetCell(cid));
   const mode = el.dataset.mode;
   if (mode === "pick2" || mode === "pick1") {
     m.map.on("click", ev => {
@@ -320,7 +332,9 @@ const PART1 = {
       document.getElementById("arrivemetrics").innerHTML = metricsHTML([["Distance", (dist.get(goal) / 1000).toFixed(1) + " km"], ["Junctions passed", String(route.length - 2)], ["Street segments", String(route.length - 1)]]);
     };
     m.map.on("click", ev => { const n = near([ev.latlng.lat, ev.latlng.lng]); if (n !== goal) draw(n); });
-    fitNet(m); draw(CELLS.path.state.picks[0]);
+    const start0 = CELLS.path.state.picks[0];
+    addReset(m.map, () => { draw(start0); m.map.fitBounds(m.bounds, {padding: [16, 16]}); });
+    fitNet(m); draw(start0);
   },
   graphmap(el) {
     if (part1.graph) return part1.graph.show();
@@ -335,6 +349,7 @@ const PART1 = {
       for (const id in m.nodes) m.nodes[id].setStyle({radius: k === 2 ? 4 : 2.4});
     };
     document.querySelectorAll("#graphsteps button").forEach(b => b.onclick = () => step(+b.dataset.step));
+    addReset(m.map, () => { step(0); m.map.fitBounds(m.bounds, {padding: [16, 16]}); });
     fitNet(m); step(0);
   },
   flowmap(el) {
@@ -354,6 +369,7 @@ const PART1 = {
       document.getElementById("flowmetrics").innerHTML = metricsHTML([["Trips counted", trips.toLocaleString("en")], ["Busiest street carries", Math.round(100 * top[2]) + "%"], ["Streets blocked", String(blocked.size)]]);
     };
     m.onEdge = e => { const k = ukey(e[1], e[2]); blocked.has(k) ? blocked.delete(k) : blocked.add(k); draw(); };
+    addReset(m.map, () => { blocked.clear(); draw(); m.map.fitBounds(m.bounds, {padding: [16, 16]}); });
     fitNet(m); setTimeout(draw, 40);
   },
 };
@@ -423,6 +439,7 @@ function initCoast(el) {
   }
   const b = L.latLngBounds([...d.villages.map(([, lat, lon]) => [lat, lon]), ...d.exits.map(([n]) => pos[n])]);
   const fit = () => { map.invalidateSize(); map.fitBounds(b, {paddingTopLeft: [40, 70], paddingBottomRight: [40, el.clientHeight * .3]}); };
+  addReset(map, () => { blocked.clear(); update(); fit(); });
   coast = {map, lines, pos, villages: d.villages}; el.coast = coast; setTimeout(fit, 30); update();
 }
 
@@ -453,6 +470,20 @@ document.querySelectorAll(".cell").forEach(el => {
   el.querySelector("button").onclick = () => runCell(id);
   cellEls[id] = el;
 });
+
+function resetCell(id) {
+  state[id] = JSON.parse(JSON.stringify(CELLS[id].state));
+  const el = cellEls[id];
+  if (el) {
+    const ta = el.querySelector("textarea"), pre = el.querySelector("pre"), badge = el.querySelector(".badge");
+    ta.value = CELLS[id].code; pre.className = ""; pre.textContent = CELLS[id].out;
+    badge.className = "badge"; badge.textContent = "cached result, computed before class";
+  }
+  const m = maps[id]; if (!m) return;
+  const last = CELLS[id].show.at(-1);
+  if (last) m.apply(last, state[id]); else m.apply({kind: "none"}, state[id]);
+  m.map.fitBounds(m.bounds, {padding: [16, 16]});
+}
 
 async function runCell(id) {
   const el = cellEls[id], btn = el.querySelector("button"), badge = el.querySelector(".badge"), pre = el.querySelector("pre");
@@ -592,6 +623,12 @@ function initLite() {
       status.textContent = `Chokepoints: darker carries more routes. ${((performance.now() - t0) / 1000).toFixed(1)} s`;
     } catch (e) { status.textContent = "Could not compute: " + e.message; }
   };
+  const status0 = status.textContent, form0 = val();
+  addReset(nm.map, () => {
+    form.lat.value = form0.lat; form.lon.value = form0.lon; form.dist.value = form0.dist; form.kind.value = form0.kind;
+    load({data: DATA.inpe, stats: window.DECK_STATS.inpe}); status.textContent = status0;
+    nm.map.fitBounds(nm.bounds, {padding: [16, 16]});
+  });
   lite = {nm}; paint(); drawBox();
   setTimeout(() => { nm.show(); nm.map.fitBounds(nm.bounds, {padding: [16, 16]}); }, 30);
 }
