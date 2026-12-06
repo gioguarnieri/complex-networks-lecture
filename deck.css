@@ -254,12 +254,14 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .g-bridge { stroke: var(--color-ink); stroke-width: 6; }
 .g-label.big { font-size: 22px; font-weight: 800; }
 .g-label.small { font-size: 12px; fill: var(--color-ink-2); }
+.g-label.edge { font-size: 17px; font-weight: 800; fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
 .g-edge.thick { stroke-width: 3; }
 .g-nodelabel { fill: var(--color-paper-3); font-family: var(--font-body); font-size: 15px; font-weight: 800; }
-.euler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; border: var(--rule-bar) solid var(--color-ink); }
+.euler { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; border: var(--rule-bar) solid var(--color-ink); }
 .euler figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-md); padding: 1.4rem 1.6rem 1.2rem; min-height: 0; }
 .euler figure + figure { border-left: var(--rule-bar) solid var(--color-ink); }
-.euler svg { flex: 1; min-height: 0; width: 100%; }
+.euler svg, .euler img { flex: 1; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+.euler img { mix-blend-mode: multiply; }
 .euler figcaption { font-size: var(--text-md); }
 .euler figcaption b { font-weight: 800; }
 #graph .lead { max-width: none; text-wrap: balance; }
