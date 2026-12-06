@@ -178,37 +178,74 @@ def gridblock():
 
 
 
-# ---- Euler's Königsberg: the land and the bridges, then the graph ----
-def konigsberg():
-    W2, H2 = 640, 230
-    water = ('<rect class="g-landbg" x="1" y="1" width="278" height="228"/><path class="g-water" d="M2,60 L278,60 L278,85 L180,85 L180,145 L278,145 L278,170 L2,170 Z"/>'
-             '<rect class="g-land" x="80" y="85" width="80" height="60"/><rect class="g-land" x="180" y="85" width="98" height="60"/>')
-    br = lambda x, y, w, h: f'<rect class="g-bridge" x="{x}" y="{y}" width="{w}" height="{h}"/>'
-    bridges = (br(96, 54, 9, 37) + br(136, 54, 9, 37) + br(96, 139, 9, 37) + br(136, 139, 9, 37)
-               + br(154, 110, 32, 9) + br(236, 54, 9, 37) + br(236, 139, 9, 37))
-    lab = lambda x, y, t: f'<text class="g-label big" x="{x}" y="{y}" text-anchor="middle" dominant-baseline="central">{t}</text>'
-    land = lab(190, 30, "C") + lab(190, 200, "B") + lab(120, 115, "A") + lab(250, 115, "D")
-    arrowhead = '<path class="g-becomes" d="M300,115 L336,115 M326,105 L336,115 L326,125"/>'
-    P = {"C": (500, 34), "A": (420, 115), "D": (580, 115), "B": (500, 196)}
+# ---- Euler's Königsberg: the city (river, four pieces of land, seven bridges), then the graph ----
+KW, KH = 400, 260
+NORTH = [(-10, 130), (60, 130), (95, 122), (125, 100), (155, 78), (200, 68), (260, 68)]   # two cubics, then straight to the edge
+SOUTH = [(112, 124), (150, 165), (190, 202), (260, 202)]
+
+
+def bez(p0, p1, p2, p3, t):
+    u = 1 - t
+    return tuple(u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * d for a, b, c, d in zip(p0, p1, p2, p3))
+
+
+def on_curve(pts, x):
+    """Point and unit tangent where a chain of cubics (or the straight run after it) crosses x."""
+    segs = [pts[k:k + 4] for k in range(0, len(pts) - 1, 3)]
+    for sg in segs:
+        if sg[0][0] <= x <= sg[3][0]:
+            lo, hi = 0.0, 1.0
+            for _ in range(40):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if bez(*sg, mid)[0] < x else (lo, mid)
+            a, b = bez(*sg, lo - 1e-3), bez(*sg, lo + 1e-3)
+            n = math.hypot(b[0] - a[0], b[1] - a[1])
+            return bez(*sg, lo), ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
+    return (x, pts[-1][1]), (1.0, 0.0)
+
+
+def bridge(pt, tan, half=24):
+    (x, y), (tx, ty) = pt, tan
+    nx_, ny_ = -ty, tx                      # across the river
+    return f'<line class="g-bridge" x1="{x - nx_ * half:.1f}" y1="{y - ny_ * half:.1f}" x2="{x + nx_ * half:.1f}" y2="{y + ny_ * half:.1f}"/>'
+
+
+def konigsberg_map():
+    d = lambda pts: "M" + " ".join(f"{a},{b}" for a, b in pts[:1]) + "".join(
+        " C" + " ".join(f"{a},{b}" for a, b in pts[k:k + 3]) for k in range(1, len(pts) - 1, 3))
+    water = (f'<path class="g-water" d="{d(NORTH)} L410,68"/>'
+             f'<path class="g-water" d="{d(SOUTH)} L410,202"/>'
+             '<path class="g-water" d="M250,64 C240,115 258,150 248,206"/>')
+    b = [bridge(*on_curve(NORTH, 166)), bridge(*on_curve(NORTH, 214)), bridge(*on_curve(SOUTH, 166)), bridge(*on_curve(SOUTH, 214)),
+         bridge((249, 136), (0.0, 1.0)), bridge(*on_curve(NORTH, 335)), bridge(*on_curve(SOUTH, 335))]
+    lab = lambda x, y, k, name: (f'<text class="g-label big" x="{x}" y="{y}" text-anchor="middle">{k}</text>'
+                                 f'<text class="g-label small" x="{x}" y="{y + 17}" text-anchor="middle">{name}</text>')
+    labels = lab(80, 58, "C", "Altstadt") + lab(80, 204, "B", "Vorstadt") + lab(186, 124, "A", "Kneiphof") + lab(336, 124, "D", "Lomse")
+    frame = f'<rect class="g-landbg" x="1" y="1" width="{KW - 2}" height="{KH - 2}"/>'
+    clip = f'<clipPath id="kmap"><rect x="2" y="2" width="{KW - 4}" height="{KH - 4}"/></clipPath>'
+    body = clip + frame + f'<g clip-path="url(#kmap)">{water}{"".join(b)}</g>' + labels
+    return f'<svg viewBox="0 0 {KW} {KH}" role="img" aria-label="Königsberg: the river splits around the island Kneiphof; four pieces of land joined by seven bridges">{body}</svg>'
+
+
+def konigsberg_graph():
+    P = {"C": (200, 40), "A": (110, 130), "D": (290, 130), "B": (200, 220)}
 
     def curve(a, b, bow):
         (x1, y1), (x2, y2) = P[a], P[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         dx, dy = x2 - x1, y2 - y1
         n = math.hypot(dx, dy)
-        cx, cy = mx - dy / n * bow, my + dx / n * bow
-        return f'<path class="g-edge" d="M{x1},{y1} Q{cx:.1f},{cy:.1f} {x2},{y2}"/>'
-    E = [("A", "C", 22), ("A", "C", -22), ("A", "B", 22), ("A", "B", -22), ("A", "D", 0), ("C", "D", 0), ("B", "D", 0)]
+        return f'<path class="g-edge thick" d="M{x1},{y1} Q{mx - dy / n * bow:.1f},{my + dx / n * bow:.1f} {x2},{y2}"/>'
+    E = [("A", "C", 26), ("A", "C", -26), ("A", "B", 26), ("A", "B", -26), ("A", "D", 0), ("C", "D", 0), ("B", "D", 0)]
     edges = "".join(curve(a, b, w) for a, b, w in E)
-    nodes = "".join(f'<circle class="g-node" cx="{x}" cy="{y}" r="15"/><text class="g-nodelabel" x="{x}" y="{y}" text-anchor="middle" dominant-baseline="central">{k}</text>' for k, (x, y) in P.items())
-    body = water + bridges + land + arrowhead + edges + nodes
-    return (f'<svg viewBox="0 0 {W2} {H2}" role="img" aria-label="Königsberg: four pieces of land joined by seven bridges, '
-            f'redrawn as a graph of four nodes and seven edges">{body}</svg>')
+    nodes = "".join(f'<circle class="g-node" cx="{x}" cy="{y}" r="19"/><text class="g-nodelabel" x="{x}" y="{y}" text-anchor="middle" dominant-baseline="central">{k}</text>' for k, (x, y) in P.items())
+    return f'<svg viewBox="0 0 {KW} {KH}" role="img" aria-label="The same city as a graph: four nodes A to D and seven edges">{edges}{nodes}</svg>'
+
 
 DRAW = {"rivers": rivers, "streets": streets, "habitat": habitat, "foodweb": foodweb, "flights": flights,
         "friends": friends, "vulnerability": vulnerability, "robustness": robustness, "resilience": resilience,
         "junction": junction, "segment": segment, "oneway": oneway, "coastroad": coastroad, "gridblock": gridblock,
-        "konigsberg": konigsberg}
+        "konigsberg_map": konigsberg_map, "konigsberg_graph": konigsberg_graph}
 
 if __name__ == "__main__":
     path = os.path.join(HERE, "..", "index.html")

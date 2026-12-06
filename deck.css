@@ -248,11 +248,18 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .figpair.draw figure { border: var(--rule-bar) solid var(--color-ink); padding: 1.4rem 1.6rem; gap: var(--space-md); }
 .figpair.draw svg { flex: 1; min-height: 0; width: 100%; }
 .figpair.draw figcaption { font-size: var(--text-md); line-height: 1.5; }
-.g-water { fill: var(--map-water); }
+.g-water { fill: none; stroke: var(--map-water); stroke-width: 36; stroke-linecap: butt; stroke-linejoin: round; }
 .g-land { fill: var(--color-paper-3); }
-.g-landbg { fill: var(--color-paper-3); stroke: var(--color-ink); stroke-width: 2; }
-.g-bridge { fill: var(--color-ink); }
+.g-landbg { fill: var(--color-paper-3); }
+.g-bridge { stroke: var(--color-ink); stroke-width: 6; }
 .g-label.big { font-size: 22px; font-weight: 800; }
+.g-label.small { font-size: 12px; fill: var(--color-ink-2); }
+.g-edge.thick { stroke-width: 3; }
 .g-nodelabel { fill: var(--color-paper-3); font-family: var(--font-body); font-size: 15px; font-weight: 800; }
-.bigfig { flex: 1; min-height: 0; display: grid; place-items: center; }
-.bigfig svg { width: 100%; height: 100%; max-height: 24rem; }
+.euler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; border: var(--rule-bar) solid var(--color-ink); }
+.euler figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-md); padding: 1.4rem 1.6rem 1.2rem; min-height: 0; }
+.euler figure + figure { border-left: var(--rule-bar) solid var(--color-ink); }
+.euler svg { flex: 1; min-height: 0; width: 100%; }
+.euler figcaption { font-size: var(--text-md); }
+.euler figcaption b { font-weight: 800; }
+#graph .lead { max-width: none; text-wrap: balance; }
