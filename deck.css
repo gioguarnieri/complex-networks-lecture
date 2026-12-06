@@ -265,3 +265,5 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .euler figcaption { font-size: var(--text-md); }
 .euler figcaption b { font-weight: 800; }
 #graph .lead { max-width: none; text-wrap: balance; }
+#other table { font-size: var(--text-md); }
+#other td { padding-top: .8rem; padding-bottom: .8rem; }

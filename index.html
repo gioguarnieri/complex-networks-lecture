@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="deck.css?v=9">
+<link rel="stylesheet" href="deck.css?v=10">
 </head>
 <body>
 <main id="deck">
@@ -166,7 +166,7 @@
     </div>
     <div class="map" id="flowmap"><div class="hint">Click a street to block or reopen it</div></div>
   </div>
-  <aside>Each trip is selfish: it only takes its own shortest route. Nobody decides which street gets busy; it comes out of the whole arrangement. Block the labelled street and watch the label jump to another one, often far from where you clicked. This is what we mean by a complex system. In Part 2 we give this measure its name, betweenness.</aside>
+  <aside>Each trip is selfish: it only takes its own shortest route. Nobody decides which street gets busy; it comes out of the whole arrangement. Block the labelled street and watch the label jump to another one, often far from where you clicked. This is what we mean by a complex system. In Part 2 we give this measure its name, betweenness, and the 35% here is the same number. Here every street counts both ways, as in Part 2; one-way streets come back in Part 4.</aside>
 </section>
 
 
@@ -246,14 +246,14 @@
     </div>
     <div class="map" data-net="inpe" data-cell="components" data-mode="block"><div class="hint">Click segments to block or reopen</div></div>
   </div>
-  <aside>This sets up Part 3: two segments of Avenida dos Astronautas and one of Rua Saturno. Let students reopen one and block others, and see which matter and which do not. Most single blocks change nothing: there is a way around. That is robustness.</aside>
+  <aside>The default blocks are two segments of Avenida dos Astronautas and one of Rua Saturno. Let students reopen one and block others, and see which matter and which do not. Most single blocks change nothing: only 13 of the 342 segments cut anything off on their own, mostly dead ends. That is robustness, and it sets up Part 3.</aside>
 </section>
 
 <section class="slide" id="other" data-part="Part 2: five questions">
   <h2>Same five questions, other worlds</h2>
   <table>
     <tr><th>Question</th><th>Streets</th><th>Rivers</th><th>Ecology</th><th>People</th></tr>
-    <tr><td class="q">Hubs</td><td>Big junctions</td><td>Confluences</td><td>Keystone species</td><td>Popular people</td></tr>
+    <tr><td class="q">Hubs</td><td>Big junctions</td><td>Confluences</td><td>Generalist species</td><td>Popular people</td></tr>
     <tr><td class="q">Best route</td><td>Navigation</td><td>Flow paths</td><td>Migration routes</td><td>Six degrees of separation</td></tr>
     <tr><td class="q">Chokepoints</td><td>Bridges, mountain passes</td><td>A basin’s single outlet</td><td>Wildlife corridors</td><td>Brokers between groups</td></tr>
     <tr><td class="q">Spread</td><td>Traffic jams</td><td>Pollutants downstream</td><td>Invasive species</td><td>Rumours, disease</td></tr>
@@ -277,7 +277,7 @@
     <figure><!--svg:gridblock--><svg viewBox="0 0 300 156" role="img" aria-label="A street grid with the same two blocks: everyone still has a way around"><line class="g-edge" x1="24" y1="20" x2="108" y2="20"/><line class="g-cut" x1="24" y1="78" x2="108" y2="78"/><line class="g-edge" x1="24" y1="136" x2="108" y2="136"/><line class="g-edge" x1="108" y1="20" x2="192" y2="20"/><line class="g-edge" x1="108" y1="78" x2="192" y2="78"/><line class="g-edge" x1="108" y1="136" x2="192" y2="136"/><line class="g-edge" x1="192" y1="20" x2="276" y2="20"/><line class="g-cut" x1="192" y1="78" x2="276" y2="78"/><line class="g-edge" x1="192" y1="136" x2="276" y2="136"/><line class="g-edge" x1="24" y1="20" x2="24" y2="78"/><line class="g-edge" x1="24" y1="78" x2="24" y2="136"/><line class="g-edge" x1="108" y1="20" x2="108" y2="78"/><line class="g-edge" x1="108" y1="78" x2="108" y2="136"/><line class="g-edge" x1="192" y1="20" x2="192" y2="78"/><line class="g-edge" x1="192" y1="78" x2="192" y2="136"/><line class="g-edge" x1="276" y1="20" x2="276" y2="78"/><line class="g-edge" x1="276" y1="78" x2="276" y2="136"/><path class="g-x" d="M226.0,70.0 L242.0,86.0 M242.0,70.0 L226.0,86.0"/><path class="g-x" d="M58.0,70.0 L74.0,86.0 M74.0,70.0 L58.0,86.0"/><circle class="g-node" cx="24" cy="20" r="7"/><circle class="g-node big" cx="24" cy="78" r="11"/><circle class="g-node" cx="24" cy="136" r="7"/><circle class="g-node" cx="108" cy="20" r="7"/><circle class="g-node" cx="108" cy="78" r="7"/><circle class="g-node" cx="108" cy="136" r="7"/><circle class="g-node" cx="192" cy="20" r="7"/><circle class="g-node" cx="192" cy="78" r="7"/><circle class="g-node" cx="192" cy="136" r="7"/><circle class="g-node" cx="276" cy="20" r="7"/><circle class="g-node big" cx="276" cy="78" r="11"/><circle class="g-node" cx="276" cy="136" r="7"/></svg><!--/svg--><h3>A street grid</h3><figcaption>The same two blocks. Everyone still has a way around, only longer.</figcaption></figure>
   </div>
   <p class="lead">The hazard is the landslide. The damage depends on the network it falls on.</p>
-  <aside>Same hazard, same number of blocks, very different outcomes. Disaster studies separate the hazard (the rain, the landslide) from the vulnerability of what it hits. Networks let us measure that second part before anything happens.</aside>
+  <aside>Same hazard, same number of blocks, very different outcomes. Disaster studies separate the hazard (the rain, the landslide) from what it hits and how vulnerable that is. The road network is part of what it hits, and networks let us measure its structure before anything happens.</aside>
 </section>
 
 <section class="slide" id="vocab" data-part="Part 3: when things break">
@@ -302,7 +302,7 @@
       <p class="m">Measured with detours, and in Part 4 the Cost of Return</p>
     </div>
   </div>
-  <aside>The hazard is the landslide or the flood. These three words are about what the network does next. Vulnerability: one element; what does losing it cost? Robustness: many elements; how much can go before it breaks apart? Resilience is broader, the ability to absorb a shock and recover; what a network can offer it is redundancy, another way around. Static network measures cannot see recovery over time, but they can see whether a way back exists.</aside>
+  <aside>The hazard is the landslide or the flood. These three words are about what the network does next. Vulnerability: one element; what does losing it cost? Robustness: many elements; how much can go before it breaks apart? Resilience is broader, the ability to absorb a shock and recover; what a network can offer it is redundancy, another way around. Static network measures cannot see recovery over time, but they can see whether a way back exists. We use the three words in the network sense; in disaster-risk science vulnerability is broader and includes people and their capacity to cope.</aside>
 </section>
 
 <section class="slide" id="hook" data-part="Part 3: when things break">
@@ -313,7 +313,7 @@
     <div class="tally"><div>Villages cut off<b id="ncut">0</b></div><div>Road cut off<b id="kmcut">0 km</b></div></div>
     <p id="cutlist">Every village still has a way out.</p>
   </div>
-  <aside>Ask the room to predict first, then click. São Sebastião, 18 and 19 February 2023, during Carnival. Before class, check the official figures (deaths, rainfall in 24 h, days SP-055 stayed closed) with Defesa Civil SP; the slide deliberately states none. The roads are the real main roads from OpenStreetMap. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but it is isolated. What matters is the network, not the place.</aside>
+  <aside>Ask the room to predict first, then click. São Sebastião, 18 and 19 February 2023, during Carnival. 682 mm of rain fell in 24 hours in Bertioga, the highest 24-hour total ever recorded in Brazil, and 626 mm in São Sebastião. 65 people died, 64 of them in São Sebastião, most in Vila Sahy; about 2,500 were displaced. Numerous landslides covered or destroyed stretches of the Rio-Santos road, and Barra do Sahy and Juquehy were cut off; rescuers had trouble reaching them in the first hours. The roads are the real main roads from OpenStreetMap. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi das Cruzes, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and BR-101 towards Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but it is isolated. What matters is the network, not the place.</aside>
 </section>
 
 
@@ -417,6 +417,7 @@
       <p class="note">18 cities, 8 × 8 km of each.</p>
     </div>
   </div>
+  <aside>The paper sorts the cities into three classes. Low: dendritic sprawl, cul-de-sacs, gated communities, rivers and railways (São José dos Campos, London, Cardiff). Medium: layouts funnelled by water, mountains or long blocks (Madrid, Rio, Amsterdam, Manhattan). High: connected grids and dense street meshes (Berlin, Barcelona, São Paulo). Expect the question about Manhattan: it is a grid, but an island with one-way avenues, so the way back is often long.</aside>
 </section>
 
 <section class="slide centre" id="planning" data-part="Part 4: my research">
@@ -424,7 +425,7 @@
   <div class="cells3 fit">
     <div>
       <h3>Vulnerability</h3>
-      <p class="q">Find the few segments whose loss cuts off the most people, and stabilise those slopes first.</p>
+      <p class="q">Find the few road segments whose loss cuts off the most villages, and stabilise those slopes first.</p>
       <p class="m">Chokepoints, components</p>
     </div>
     <div>
@@ -453,8 +454,8 @@
   <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">
     <div class="col mid">
       <h2>StreetNets: the same analysis, no code</h2>
-      <p class="def">Download and analyse the streets of any area: a point, a place name, a box or a drawn polygon.</p>
-      <p class="def">Statistics, maps, a database of 18 cities, and exports to Shapefile, GeoJSON or GeoPackage.</p>
+      <p class="def">Download and analyse the streets of any area: a point, a place name, a box, a drawn polygon or an uploaded shapefile.</p>
+      <p class="def">Statistics, maps, a database of 18 cities, and exports in seven formats, Shapefile and GeoPackage among them.</p>
       <p class="lead"><a href="https://streetnets.streamlit.app" target="_blank" rel="noopener">streetnets.streamlit.app</a></p>
     </div>
     <img class="fig shot" src="img/streetnets_home.jpg" alt="StreetNets home page" width="1300" height="867">
@@ -490,7 +491,7 @@
     </div>
     <div class="col mid">
       <ol class="steps">
-        <li>Retrieve a box of 300 to 800 m on the previous slide, or in StreetNets.</li>
+        <li>Retrieve a box of 500 to 1000 m on the previous slide, or in StreetNets.</li>
         <li>Find its chokepoints.</li>
         <li>If the top one were blocked by a landslide or a flood, who would be cut off?</li>
         <li>Write one sentence you could tell the Civil Defence.</li>
@@ -514,8 +515,8 @@ U = ox.convert.to_undirected(G)
 share = nx.edge_betweenness_centrality(U, weight="length")
 top = sorted(share, key=share.get, reverse=True)[:5]
 U.remove_edges_from(top)
-pieces = list(nx.connected_components(U))
-print(len(pieces), "pieces after removing 5 chokepoints")</pre>
+biggest = max(nx.connected_components(U), key=len)
+print(round(100 * len(biggest) / len(U)), "% still connected")</pre>
       <button class="btn" type="button" id="hwcopy" style="align-self:flex-start">Copy the code</button>
     </div>
     <div class="col mid">
@@ -551,7 +552,7 @@ print(len(pieces), "pieces after removing 5 chokepoints")</pre>
 <div id="pyst">Python: loading…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/cache.js?v=9"></script>
-<script src="deck.js?v=9"></script>
+<script src="data/cache.js?v=10"></script>
+<script src="deck.js?v=10"></script>
 </body>
 </html>
