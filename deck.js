@@ -63,7 +63,7 @@ document.addEventListener("keydown", e => {
 // phones: swipe left/right, or tap the outer fifth of the screen; maps, code and forms keep their touches
 // pointer events work the same in Firefox, Chrome and Safari; #deck has touch-action:pinch-zoom so the browser doesn't steal the swipe
 let t0 = null;
-const busy = el => el.closest(".map, .cell, form, a, button, input, select, textarea, #notes");
+const busy = el => el.closest(".map, .coastbar, .cell, form, a, button, input, select, textarea, #notes");
 document.addEventListener("pointerdown", e => {
   t0 = e.isPrimary && !busy(e.target) ? {x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse"} : null;
 });
@@ -402,7 +402,7 @@ function initCoast(el) {
     if (!hit.length) return;
     const reopen = hit.some(i => blocked.has(i));
     hit.forEach(i => reopen ? blocked.delete(i) : blocked.add(i));
-    stopSim(); update();
+    stopSim(); mark(-1); update();
   });
   const marks = L.layerGroup().addTo(map);
   for (const [n, label] of d.exits) {
@@ -440,7 +440,6 @@ function initCoast(el) {
     }
     document.getElementById("ncut").textContent = cut.length;
     document.getElementById("kmcut").textContent = Math.round(km / 1000) + " km";
-    document.getElementById("cutlist").textContent = (cut.length ? "Cut off: " + cut.map(t => t.name).join(", ") + "." : "Every village still has a way out.");
     for (const c of CL) if (c.edges.every(i => blocked.has(i))) {
       const dir = c.label.startsWith("SP-098") ? "right" : "bottom";
       L.circleMarker(c.at, {radius: 0, opacity: 0, interactive: false})
@@ -448,32 +447,37 @@ function initCoast(el) {
     }
   }
   const b = L.latLngBounds([...d.villages.map(([, lat, lon]) => [lat, lon]), ...d.exits.map(([n]) => pos[n])]);
-  const fit = () => { map.invalidateSize(); map.fitBounds(b, {paddingTopLeft: [40, 70], paddingBottomRight: [40, el.clientHeight * .3]}); };
+  const fit = () => { map.invalidateSize(); map.fitBounds(b, {paddingTopLeft: [130, 70], paddingBottomRight: [130, el.clientHeight * .2]}); };
   // the disaster replayed: each step is a DER-SP post, the closures in force after it, and the network's answer
-  const hint = el.querySelector(".hint"), hint0 = hint.textContent, STEP_MS = 4500;
-  hint.setAttribute("aria-live", "polite");
-  let timer = null, sim = null;
-  function stopSim() { clearTimeout(timer); timer = null; if (sim) sim.textContent = "Simulate the disaster"; }
-  function play(k) {
+  const STEP_MS = 4500, bar = el.parentElement.querySelector(".coastbar"), tl = bar.querySelector(".timeline");
+  let timer = null, sim = null, cur = -1;
+  // the timeline: one button per DER-SP post; it appears with the simulation, and any step can be clicked
+  const items = DIS.steps.map((st, k) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.title = st.text;
+    b.innerHTML = `<span class="t">${esc(st.when)}</span><span class="s">${esc(st.short)}</span>`;
+    b.onclick = () => { stopSim(); show(k); };
+    li.append(b); tl.append(li); return li;
+  });
+  function mark(k) {
+    cur = k;
+    items.forEach((li, j) => { li.className = j < k ? "past" : j === k ? "now" : ""; li.firstChild.setAttribute("aria-current", j === k ? "step" : "false"); });
+  }
+  function show(k) {
     const st = DIS.steps[k];
     blocked.clear(); st.closed.forEach(id => DIS.closures[id].edges.forEach(i => blocked.add(i)));
-    hint.textContent = `${st.when}: ${st.text}`; update();
+    tl.hidden = false; bar.classList.add("open"); mark(k); update();
+  }
+  function stopSim() { clearTimeout(timer); timer = null; if (sim) sim.textContent = "Simulate the disaster"; }
+  function play(k) {
+    show(k);
     if (k + 1 < DIS.steps.length) timer = setTimeout(() => play(k + 1), STEP_MS); else stopSim();
   }
-  addReset(map, () => { stopSim(); hint.textContent = hint0; blocked.clear(); update(); fit(); });
+  addReset(map, () => { stopSim(); tl.hidden = true; bar.classList.remove("open"); mark(-1); blocked.clear(); update(); fit(); });
   if (DIS.steps.length) sim = addButton(map, "Simulate the disaster", "Replay the road closures of 19 to 21 February 2023", () => {
     if (timer) { stopSim(); return; }
     sim.textContent = "Stop"; fit(); play(0);
   });
-  // the presenter can clear the text box off the map and bring it back
-  const panel = el.parentElement.querySelector(".panel");
-  const close = document.createElement("button");
-  close.type = "button"; close.className = "panel-close"; close.textContent = "×";
-  close.title = "Hide this box"; close.setAttribute("aria-label", "Hide this box");
-  panel.prepend(close);
-  const show = addButton(map, "Show box", "Bring the text box back", () => { panel.hidden = false; show.hidden = true; close.focus(); });
-  show.hidden = true;
-  close.onclick = () => { panel.hidden = true; show.hidden = false; show.focus(); };
   // the sources of the slide and the simulation, opened from a button under the others
   const src = el.parentElement.querySelector(".map-sources");
   if (src) {

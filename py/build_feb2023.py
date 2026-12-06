@@ -20,13 +20,13 @@ CLOSURES = [  # id, road, from km, to km, label
     ("k174", "SP-055", 174.5, 174.5, "km 174.5"),
     ("k82", "SP-098", 82.1, 82.1, "SP-098 km 82"),
 ]
-STEPS = [  # when DER-SP posted, what happened, the closures in force afterwards
-    ("19 Feb, 03:09", "SP-098 closes in the Serra at km 82: the road gave way.", ["k82"]),
-    ("19 Feb, 12:36", "Landslides, trees and rocks close SP-055 at Toque-Toque, km 140 to 142.", ["k82", "k140"]),
-    ("19 Feb, 15:16", "A landslide closes SP-055 at km 174.5, by Juquehy.", ["k82", "k140", "k174"]),
-    ("20 Feb, 11:03", "Another landslide closes the hill at Maresias, km 157 to 162.", ["k82", "k140", "k174", "k157"]),
-    ("20 Feb, 12:13", "Toque-Toque reopens for stop-and-go traffic.", ["k82", "k174", "k157"]),
-    ("21 Feb, 08:30", "Maresias reopens for stop-and-go. Km 174.5 stays closed.", ["k82", "k174"]),
+STEPS = [  # when DER-SP posted, a short label for the timeline, what happened, the closures in force afterwards
+    ("19 Feb, 03:09", "SP-098 gives way in the Serra", "SP-098 closes in the Serra at km 82: the road gave way.", ["k82"]),
+    ("19 Feb, 12:36", "Landslides close Toque-Toque", "Landslides, trees and rocks close SP-055 at Toque-Toque, km 140 to 142.", ["k82", "k140"]),
+    ("19 Feb, 15:16", "Landslide at km 174.5, Juquehy", "A landslide closes SP-055 at km 174.5, by Juquehy.", ["k82", "k140", "k174"]),
+    ("20 Feb, 11:03", "Landslide on the Maresias hill", "Another landslide closes the hill at Maresias, km 157 to 162.", ["k82", "k140", "k174", "k157"]),
+    ("20 Feb, 12:13", "Toque-Toque reopens", "Toque-Toque reopens for stop-and-go traffic.", ["k82", "k174", "k157"]),
+    ("21 Feb, 08:30", "Maresias reopens", "Maresias reopens for stop-and-go. Km 174.5 stays closed.", ["k82", "k174"]),
 ]
 
 
@@ -166,7 +166,7 @@ def main(ms_path):
             lon, lat = to_lonlat(pts[k])
             out[cid] = {"label": label, "edges": edges, "at": [lat, lon]}
             print(f"  {label}: edges {edges}, {round(sum(d['edges'][i][2] for i in edges))} m")
-    d["disaster"] = {"closures": out, "steps": [{"when": w, "text": t, "closed": c} for w, t, c in STEPS]}
+    d["disaster"] = {"closures": out, "steps": [{"when": w, "short": sh, "text": t, "closed": c} for w, sh, t, c in STEPS]}
     json.dump(d, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(d["nodes"]), "nodes", len(d["edges"]), "edges", os.path.getsize(path) // 1024, "KB")
 

@@ -118,13 +118,6 @@ p, li { margin: 0; text-wrap: pretty; }
 #hook .map { position: absolute; inset: 0; border: 0; }
 #hook .leaflet-container { cursor: crosshair; }
 #hook .hint { left: 3.4rem; right: auto; top: .9rem; max-width: 44rem; }
-#hook .panel { position: absolute; left: 24rem; bottom: .9rem; z-index: 600; width: 31rem; display: flex; flex-direction: column; gap: var(--space-md); padding: 1.2rem 1.4rem 1.3rem; background: var(--color-ink); color: var(--color-night-ink); border: var(--rule-bar) solid var(--color-ink); box-shadow: var(--shadow-card); }
-#hook .panel h2 { color: var(--color-night-ink); font-size: var(--text-xl); }
-#hook .panel p { font-size: var(--text-sm); line-height: 1.5; color: var(--color-night-muted); }
-.tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: var(--rule-bar) solid var(--color-ink-rule); }
-.tally div { padding: .55rem .75rem; font-size: var(--text-xs); color: var(--color-night-muted); }
-.tally div + div { border-left: var(--rule-bar) solid var(--color-ink-rule); }
-.tally b { display: block; font-size: var(--text-xl); line-height: 1.1; color: var(--color-accent-2); }
 #cutlist { min-height: 1.3rem; font-size: var(--text-xs); color: var(--color-night-ink); }
 .town { background: transparent; border: 0; box-shadow: none; padding: 0; font: 800 var(--text-xs) var(--font-body); color: var(--color-ink); text-shadow: 0 0 .2rem var(--color-paper-3), 0 0 .2rem var(--color-paper-3), 0 0 .2rem var(--color-paper-3); }
 .town::before { display: none; }
@@ -271,7 +264,6 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .map-reset:hover { background: var(--color-paper-2); }
 .map-reset:active { background: var(--color-rule); }
 .map-reset:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-#hook .panel h2 { padding-right: 2.4rem; }
 .panel-close { position: absolute; top: .5rem; right: .5rem; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; background: transparent; color: var(--color-night-muted); font: 400 var(--text-lg)/1 var(--font-body); cursor: pointer; transition: color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
 .panel-close:hover { color: var(--color-night-ink); background: var(--color-night-rule); }
 .panel-close:active { background: var(--color-night); }
@@ -287,3 +279,18 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .map-sources .panel-close { color: var(--color-ink-2); top: .3rem; right: .3rem; }
 .map-sources .panel-close:hover { color: var(--color-ink); background: var(--color-paper-2); }
 .map-sources .panel-close:active { background: var(--color-rule); }
+.coastbar { position: absolute; left: 1.4rem; bottom: 1.6rem; z-index: 600; display: flex; align-items: stretch; gap: 1.6rem; padding: .8rem 1.2rem; background: var(--color-ink); color: var(--color-night-ink); box-shadow: var(--shadow-card); }
+.coastbar.open { right: 1.4rem; }
+.coast-tally { display: flex; flex-direction: column; justify-content: center; gap: .35rem; flex: none; }
+.coast-tally div { display: flex; align-items: baseline; gap: .5rem; font-size: var(--text-xs); color: var(--color-night-muted); white-space: nowrap; }
+.coast-tally b { font-size: var(--text-xl); line-height: 1; color: var(--color-accent-2); }
+.timeline { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0 0 0 1.4rem; list-style: none; border-left: var(--rule-bar) solid var(--color-night-rule); }
+.timeline li { flex: 1; min-width: 0; }
+.timeline button { display: flex; flex-direction: column; gap: .2rem; width: 100%; height: 100%; padding: .45rem .6rem .1rem 0; border: 0; border-top: 3px solid var(--color-night-rule); background: transparent; color: var(--color-night-muted); font: 500 var(--text-xs)/1.3 var(--font-body); text-align: left; cursor: pointer; transition: color var(--dur-micro) steps(1), border-color var(--dur-micro) steps(1); }
+.timeline .t { font-weight: 800; }
+.timeline .past button { border-top-color: var(--color-night-muted); color: var(--color-night-ink); }
+.timeline .now button { border-top-color: var(--color-accent-2); color: var(--color-night-ink); }
+.timeline .now .t { color: var(--color-accent-2); }
+.timeline button:hover { color: var(--color-night-ink); }
+.timeline button:active { border-top-color: var(--color-night-ink); }
+.timeline button:focus-visible { outline: 2px solid var(--color-accent-2); outline-offset: 2px; }
