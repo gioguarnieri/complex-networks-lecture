@@ -118,7 +118,7 @@ p, li { margin: 0; text-wrap: pretty; }
 #hook .map { position: absolute; inset: 0; border: 0; }
 #hook .leaflet-container { cursor: crosshair; }
 #hook .hint { left: 3.4rem; right: auto; top: .9rem; }
-#hook .panel { position: absolute; left: 24rem; bottom: 2rem; z-index: 600; width: 31rem; display: flex; flex-direction: column; gap: var(--space-md); padding: 1.2rem 1.4rem 1.3rem; background: var(--color-ink); color: var(--color-night-ink); border: var(--rule-bar) solid var(--color-ink); box-shadow: var(--shadow-card); }
+#hook .panel { position: absolute; left: 24rem; bottom: .9rem; z-index: 600; width: 31rem; display: flex; flex-direction: column; gap: var(--space-md); padding: 1.2rem 1.4rem 1.3rem; background: var(--color-ink); color: var(--color-night-ink); border: var(--rule-bar) solid var(--color-ink); box-shadow: var(--shadow-card); }
 #hook .panel h2 { color: var(--color-night-ink); font-size: var(--text-xl); }
 #hook .panel p { font-size: var(--text-sm); line-height: 1.5; color: var(--color-night-muted); }
 .tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: var(--rule-bar) solid var(--color-ink-rule); }
@@ -276,3 +276,5 @@ ol.steps li::before { content: counter(s); display: grid; place-items: center; w
 .panel-close:hover { color: var(--color-night-ink); background: var(--color-night-rule); }
 .panel-close:active { background: var(--color-night); }
 .panel-close:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.closure-label { background: var(--color-ink); border: 0; border-radius: 0; box-shadow: none; font: 800 var(--text-xs) var(--font-body); color: var(--color-night-ink); padding: .15rem .45rem; }
+.closure-label::before { display: none; }

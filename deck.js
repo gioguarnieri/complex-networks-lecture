@@ -418,6 +418,8 @@ function initCoast(el) {
     const m = L.marker([lat, lon], {icon, interactive: false, keyboard: false}).addTo(map);
     return {name, node, dot, m};
   });
+  // the closures DER-SP reported on 20 February 2023, placed with the km posts (py/build_feb2023.py)
+  const FEB = d.feb2023 || [];
   function update() {
     const seen = new Set(d.exits.map(([n]) => String(n))), q = [...seen];
     while (q.length) { const a = q.pop(); for (const [b, i] of adj[a]) if (!blocked.has(i) && !seen.has(String(b))) { seen.add(String(b)); q.push(String(b)); } }
@@ -438,11 +440,19 @@ function initCoast(el) {
     }
     document.getElementById("ncut").textContent = cut.length;
     document.getElementById("kmcut").textContent = Math.round(km / 1000) + " km";
-    document.getElementById("cutlist").textContent = cut.length ? "Cut off: " + cut.map(t => t.name).join(", ") + "." : "Every village still has a way out.";
+    document.getElementById("cutlist").textContent = (cut.length ? "Cut off: " + cut.map(t => t.name).join(", ") + "." : "Every village still has a way out.");
+    for (const c of FEB) if (c.edges.every(i => blocked.has(i))) {
+      const dir = c.label.startsWith("SP-098") ? "right" : "bottom";
+      L.circleMarker(c.at, {radius: 0, opacity: 0, interactive: false})
+        .bindTooltip(esc(c.label), {permanent: true, direction: dir, offset: dir === "right" ? [10, 0] : [0, 10], className: "closure-label"}).addTo(marks);
+    }
   }
   const b = L.latLngBounds([...d.villages.map(([, lat, lon]) => [lat, lon]), ...d.exits.map(([n]) => pos[n])]);
   const fit = () => { map.invalidateSize(); map.fitBounds(b, {paddingTopLeft: [40, 70], paddingBottomRight: [40, el.clientHeight * .3]}); };
   addReset(map, () => { blocked.clear(); update(); fit(); });
+  if (FEB.length) addButton(map, "20 Feb 2023", "Block the roads that were closed on 20 February 2023", () => {
+    blocked.clear(); FEB.forEach(c => c.edges.forEach(i => blocked.add(i))); update(); fit();
+  });
   // the presenter can clear the text box off the map and bring it back
   const panel = el.parentElement.querySelector(".panel");
   const close = document.createElement("button");
