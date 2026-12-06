@@ -14,17 +14,20 @@ const RAMP = [C.q1, C.q2, C.q3, C.q4];
 function baseLayer(map) {
   return L.tileLayer(TILES, {attribution: ATTR, maxNativeZoom: 16, maxZoom: 19}).addTo(map);
 }
-// every interactive map gets the same button, under the zoom controls: it puts the map back as the slide opened
-function addReset(map, fn) {
-  const Reset = L.Control.extend({options: {position: "topleft"}, onAdd() {
-    const b = L.DomUtil.create("button", "map-reset");
-    b.type = "button"; b.textContent = "Reset"; b.title = "Put this map back as it started";
+// a button under the zoom controls; every interactive map gets Reset, which puts the map back as the slide opened
+function addButton(map, label, title, fn) {
+  let b;
+  const Btn = L.Control.extend({options: {position: "topleft"}, onAdd() {
+    b = L.DomUtil.create("button", "map-reset");
+    b.type = "button"; b.textContent = label; b.title = title;
     L.DomEvent.disableClickPropagation(b);
-    L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); fn(); });
+    L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); fn(b); });
     return b;
   }});
-  new Reset().addTo(map);
+  new Btn().addTo(map);
+  return b;
 }
+const addReset = (map, fn) => addButton(map, "Reset", "Put this map back as it started", fn);
 
 /* ---------------- slides ---------------- */
 const slides = [...document.querySelectorAll(".slide")];
@@ -440,6 +443,11 @@ function initCoast(el) {
   const b = L.latLngBounds([...d.villages.map(([, lat, lon]) => [lat, lon]), ...d.exits.map(([n]) => pos[n])]);
   const fit = () => { map.invalidateSize(); map.fitBounds(b, {paddingTopLeft: [40, 70], paddingBottomRight: [40, el.clientHeight * .3]}); };
   addReset(map, () => { blocked.clear(); update(); fit(); });
+  // the presenter can clear the text box off the map and bring it back
+  const panel = el.parentElement.querySelector(".panel");
+  addButton(map, "Hide box", "Hide or show the text box", b => {
+    panel.hidden = !panel.hidden; b.textContent = panel.hidden ? "Show box" : "Hide box"; b.setAttribute("aria-pressed", panel.hidden);
+  });
   coast = {map, lines, pos, villages: d.villages}; el.coast = coast; setTimeout(fit, 30); update();
 }
 
