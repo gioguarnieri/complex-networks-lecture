@@ -13,6 +13,9 @@ LAYOUT: 16:9 sheets sized in rem; map right, words and code left; statements cen
 *{box-sizing:border-box;min-width:0}
 html{font-size:calc(var(--W)/80)}
 html,body{overscroll-behavior:none}
+/* phones: the deck owns swipes; maps, code and forms keep their own gestures */
+html,body,#deck{touch-action:pinch-zoom}
+.map,.cell,form,#notes,pre.snippet{touch-action:auto}
 body{margin:0;background:#04121d;color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;overflow:hidden;height:100vh}
 #deck{position:absolute;left:50%;top:50%;width:80rem;height:45rem;transform:translate(-50%,-50%);overflow:hidden;background:var(--paper)}
 .slide{position:absolute;inset:0;padding:3rem 3.5rem 2.6rem;display:none;flex-direction:column;background:var(--paper)}
