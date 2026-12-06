@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Networks Are Everywhere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="deck">
+
+<!-- ============ OPENING ============ -->
+<section class="slide dark cover statement" id="title">
+  <div class="part">Introduction to complex networks</div>
+  <h1>Networks are everywhere, including under your feet</h1>
+  <p class="lead" style="margin-top:1.2rem">From campus paths to city resilience, with live Python on real maps.</p>
+  <p class="who">Giovanni G. Soares · INPE, Applied Computing</p>
+  <img class="logo" src="img/inpe_logo.png" alt="INPE logo">
+  <aside>Welcome. Ask everyone to open the deck link on their laptops now: Python loads in the background while we talk, so it is ready by the time we need it. Press N to hide these notes.</aside>
+</section>
+
+<section class="slide" id="hook">
+  <h2>February 2023: one coastal road, many villages</h2>
+  <div id="coast" style="flex:1;min-height:0"></div>
+  <div class="row even" style="flex:none;gap:2.5rem">
+    <div>
+      <p>Record rain fell on the north coast of São Paulo. Landslides blocked the <b>Rio–Santos highway (SP-055)</b> at several points.</p>
+      <p>Villages such as <b>Barra do Sahy</b> had a single road in and out. When it closed, rescue could only arrive by sea or air.</p>
+    </div>
+    <div>
+      <p class="hl">Click a road segment to block it. Orange villages can no longer reach either road over the mountains.</p>
+      <p class="small">Schematic, not to scale. Villages and road order simplified.</p>
+    </div>
+  </div>
+  <aside>São Sebastião, 18–19 February 2023, during Carnival. Before class, check and add the official figures (deaths, rainfall in 24 h, days the SP-055 stayed closed) from Defesa Civil SP or INMET; the slide deliberately has none. Let a student block segments. Point out that a village between two cuts is isolated even though its own streets are fine: what matters is the network, not the place.</aside>
+</section>
+
+<section class="slide dark statement" id="question">
+  <h1>Which places get cut off, and could we have known before the rain?</h1>
+  <p class="lead" style="margin-top:1.4rem">Today we build the tools to answer that, starting with this campus.</p>
+  <aside>This is the question for the whole class. Come back to it at the end.</aside>
+</section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide" id="complex">
+  <div class="part">Part 1 · Complex systems</div>
+  <h2>A system is complex when the whole does something no part does</h2>
+  <div class="row even">
+    <div class="col">
+      <p class="lead">“…a system composed of many interacting parts, such that the collective behavior of those parts together is more than the sum of their individual behaviors.”</p>
+      <p class="small">Mark Newman, <i>Resource Letter CS-1: Complex Systems</i> (2011)</p>
+    </div>
+    <div class="col">
+      <div class="geo"><h3>A watershed</h3><p>No single stream decides where a flood peaks. The shape of the whole drainage network does.</p></div>
+      <div class="geo"><h3>A city</h3><p>No driver plans a traffic jam. It emerges from thousands of route choices on one street network.</p></div>
+      <div class="geo"><h3>A forest</h3><p>Fragmentation is not about any one tree. It is about which patches still connect.</p></div>
+    </div>
+  </div>
+  <aside>You already study complex systems. A network is simply the way we write down "which parts interact with which".</aside>
+</section>
+
+<section class="slide" id="worlds">
+  <h2>Same idea, different worlds: things plus connections</h2>
+  <div class="cards">
+    <div class="card"><svg viewBox="0 0 200 90" aria-label="river network"><path d="M20 10 L60 40 L100 55 L180 80 M40 70 L60 40 M90 12 L100 55 M150 20 L140 62 L180 80" stroke="#0077BA" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#F39200"><circle cx="60" cy="40" r="6"/><circle cx="100" cy="55" r="6"/><circle cx="140" cy="62" r="6"/><circle cx="180" cy="80" r="7"/></g></svg>
+      <h3>Rivers</h3><p>Confluences linked by river reaches</p></div>
+    <div class="card"><svg viewBox="0 0 200 90" aria-label="street grid"><path d="M20 15H180M20 45H180M20 75H180M40 5V85M100 5V85M160 5V85" stroke="#0077BA" stroke-width="4"/><g fill="#F39200"><circle cx="40" cy="15" r="5"/><circle cx="100" cy="45" r="5"/><circle cx="160" cy="75" r="5"/><circle cx="40" cy="75" r="5"/><circle cx="160" cy="15" r="5"/></g></svg>
+      <h3>Streets</h3><p>Intersections linked by street segments</p></div>
+    <div class="card"><svg viewBox="0 0 200 90" aria-label="food web"><path d="M100 12L50 45M100 12L150 45M50 45L30 80M50 45L90 80M150 45L90 80M150 45L170 80" stroke="#0077BA" stroke-width="3"/><g fill="#F39200"><circle cx="100" cy="12" r="7"/><circle cx="50" cy="45" r="6"/><circle cx="150" cy="45" r="6"/><circle cx="30" cy="80" r="5"/><circle cx="90" cy="80" r="5"/><circle cx="170" cy="80" r="5"/></g></svg>
+      <h3>Food webs</h3><p>Species linked by who eats whom</p></div>
+    <div class="card"><svg viewBox="0 0 200 90" aria-label="flight routes"><path d="M100 45Q60 5 20 20M100 45Q140 0 180 15M100 45Q60 90 25 75M100 45Q150 95 175 70M20 20Q100 30 180 15" stroke="#0077BA" stroke-width="3" fill="none"/><g fill="#F39200"><circle cx="100" cy="45" r="9"/><circle cx="20" cy="20" r="5"/><circle cx="180" cy="15" r="5"/><circle cx="25" cy="75" r="5"/><circle cx="175" cy="70" r="5"/></g></svg>
+      <h3>Flights</h3><p>Airports linked by routes: a few huge hubs</p></div>
+    <div class="card"><svg viewBox="0 0 200 90" aria-label="brain network"><path d="M40 30L80 20L120 25L160 35L150 65L110 72L70 68L35 58Z M80 20L110 72M120 25L70 68M40 30L150 65" stroke="#0077BA" stroke-width="3" fill="none"/><g fill="#F39200"><circle cx="40" cy="30" r="5"/><circle cx="80" cy="20" r="5"/><circle cx="120" cy="25" r="5"/><circle cx="160" cy="35" r="5"/><circle cx="150" cy="65" r="5"/><circle cx="110" cy="72" r="5"/><circle cx="70" cy="68" r="5"/><circle cx="35" cy="58" r="5"/></g></svg>
+      <h3>Brains</h3><p>Neurons linked by synapses</p></div>
+    <div class="card"><svg viewBox="0 0 200 90" aria-label="friendship network"><path d="M30 25L60 50L30 75L30 25M60 50L140 45M140 45L170 20L175 70L140 45" stroke="#0077BA" stroke-width="3" fill="none"/><g fill="#F39200"><circle cx="30" cy="25" r="6"/><circle cx="60" cy="50" r="6"/><circle cx="30" cy="75" r="6"/><circle cx="140" cy="45" r="6"/><circle cx="170" cy="20" r="6"/><circle cx="175" cy="70" r="6"/></g></svg>
+      <h3>This classroom</h3><p>People linked by who knew whom before today</p></div>
+  </div>
+  <p class="small" style="margin-top:1rem">Mathematicians call this a <b>graph</b>: <i>nodes</i> (the things) and <i>edges</i> (the connections). That is all the notation we need today.</p>
+  <aside>Quick activity: hands up if you knew at least three people here before today. Those are the hubs of our classroom network. Then: the same five questions we ask about streets work in every one of these worlds.</aside>
+</section>
+
+<section class="slide" id="meet">
+  <h2>Meet our network: the INPE campus</h2>
+  <div class="row">
+    <div class="col">
+      <p>Every dot is an intersection. Every line is a street or footpath between two intersections. Downloaded from OpenStreetMap: a 1 × 1 km square around INPE.</p>
+      <div class="cell" data-cell="intro"></div>
+      <p class="small">The code runs in your browser. Edit it and press <b>Run</b>. The result shown first was computed before class, so nothing waits on the Wi-Fi.</p>
+    </div>
+    <div class="map" data-net="inpe_campus" data-cell="intro"></div>
+  </div>
+  <aside>Show that the code is short and readable. Change "inpe_campus" nothing else. Students can try: print(G.number_of_nodes()).</aside>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide dark statement" id="part2">
+  <div class="part">Part 2</div>
+  <h1>Five questions a network can answer</h1>
+  <p class="lead" style="margin-top:1rem">Hubs · routes · chokepoints · what gets cut off · how things spread</p>
+</section>
+
+<section class="slide" id="q-degree">
+  <h2>1 · Where are the hubs?</h2>
+  <div class="row">
+    <div class="col">
+      <div class="geo"><p><b>Degree</b> = how many connections a node has. A junction where four streets meet has degree 4.</p></div>
+      <div class="cell" data-cell="degree"></div>
+      <div class="elsewhere"><span class="k">Elsewhere:</span><span>a river confluence</span><span>Guarulhos airport</span><span>the friend everyone knows</span></div>
+    </div>
+    <div class="map" data-net="inpe_campus" data-cell="degree"></div>
+  </div>
+  <aside>Street networks have low degree (rarely more than 4 or 5): space limits them. Flight networks are the opposite: a few airports with hundreds of routes. Ask why.</aside>
+</section>
+
+<section class="slide" id="q-path">
+  <h2>2 · What is the best route?</h2>
+  <div class="row">
+    <div class="col">
+      <div class="geo"><p><b>Shortest path</b> = the route with the smallest total length. The longest of all shortest paths is the network's <b>diameter</b>.</p></div>
+      <div class="cell" data-cell="path"></div>
+      <div class="elsewhere"><span class="k">Elsewhere:</span><span>water flowing downstream</span><span>animal migration</span><span>“six degrees of separation”</span></div>
+    </div>
+    <div class="map" data-net="inpe_campus" data-cell="path" data-mode="pick2"><div class="hint">Click two points</div></div>
+  </div>
+  <aside>Click two buildings students know. The code recomputes with the new points. Mention that navigation apps do exactly this, with travel time instead of length.</aside>
+</section>
+
+<section class="slide" id="q-bet">
+  <h2>3 · Where are the chokepoints?</h2>
+  <div class="row">
+    <div class="col">
+      <div class="geo"><p><b>Betweenness</b> = the share of all shortest routes that pass through a segment. High betweenness means many trips depend on it.</p></div>
+      <div class="cell" data-cell="betweenness"></div>
+      <div class="elsewhere"><span class="k">Elsewhere:</span><span>the only bridge over the Paraíba do Sul</span><span>the Panama Canal</span><span>the friend linking two groups</span></div>
+    </div>
+    <div class="map" data-net="inpe_campus" data-cell="betweenness"></div>
+  </div>
+  <aside>The orange segments are the campus's chokepoints. Ask: which of these would you close for maintenance last? Keep that segment in mind for the next slide.</aside>
+</section>
+
+<section class="slide" id="q-cut">
+  <h2>4 · What gets cut off?</h2>
+  <div class="row">
+    <div class="col">
+      <div class="geo"><p><b>Connected components</b> = the pieces left that can still reach each other. Blocking just the top chokepoint splits the campus in two.</p></div>
+      <div class="cell" data-cell="components"></div>
+      <div class="elsewhere"><span class="k">Elsewhere:</span><span>a highway fragmenting a habitat</span><span>villages after a landslide</span><span>a blackout island in a power grid</span></div>
+    </div>
+    <div class="map" data-net="inpe_campus" data-cell="components" data-mode="block"><div class="hint">Click segments to block or reopen</div></div>
+  </div>
+  <aside>This is the São Sebastião question on our own campus. One blocked segment and 15% of intersections are cut off. Let students click to block other segments and see which ones matter and which do not.</aside>
+</section>
+
+<section class="slide" id="q-spread">
+  <h2>5 · How far does something spread?</h2>
+  <div class="row">
+    <div class="col">
+      <div class="geo"><p><b>Spreading</b> = how many places are reached in 1, 2, 3… steps from a start. Hubs and short paths make things spread fast.</p></div>
+      <div class="cell" data-cell="spread"></div>
+      <div class="elsewhere"><span class="k">Elsewhere:</span><span>a pollutant downstream</span><span>dengue along travel routes</span><span>a rumour on social media</span></div>
+    </div>
+    <div class="map" data-net="inpe_campus" data-cell="spread" data-mode="pick1"><div class="hint">Click where it starts</div></div>
+  </div>
+  <aside>Change cutoff=6 to 3 or 12 in the code and run again. In real disease or pollution models the links have probabilities, but the network shape still sets the speed.</aside>
+</section>
+
+<section class="slide" id="summary">
+  <h2>Five questions, one toolbox</h2>
+  <table>
+    <tr><th>Question</th><th>Measure</th><th>On the map</th><th>Elsewhere</th></tr>
+    <tr><td>Where are the hubs?</td><td>Degree</td><td>Big junctions</td><td>Airports, confluences, popular people</td></tr>
+    <tr><td>What is the best route?</td><td>Shortest path, diameter</td><td>Routes, travel distance</td><td>Flow paths, migration</td></tr>
+    <tr><td>Where are the chokepoints?</td><td>Betweenness</td><td>Bridges, passes, single roads</td><td>Canals, keystone species</td></tr>
+    <tr><td>What gets cut off?</td><td>Connected components</td><td>Isolated neighbourhoods</td><td>Habitat fragments, blackouts</td></tr>
+    <tr><td>How far does it spread?</td><td>Steps from a source</td><td>Reach within N blocks</td><td>Pollution, disease, rumours</td></tr>
+  </table>
+  <p class="lead" style="margin-top:1.4rem">Same code, any network: swap the streets for rivers or species and every line still works.</p>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide dark statement" id="part3">
+  <div class="part">Part 3 · My research</div>
+  <h1>The way there is not always the way back</h1>
+  <p class="lead" style="margin-top:1rem">Streets have direction. That changes everything about what “cut off” means.</p>
+</section>
+
+<section class="slide" id="q-oneway">
+  <h2>One-way streets make the return trip different</h2>
+  <div class="row">
+    <div class="col">
+      <div class="geo"><p>For driving, each segment is an <b>arrow</b>. A <b>directed network</b> can let you reach a place without letting you come back the same way.</p></div>
+      <div class="cell" data-cell="oneway"></div>
+      <p class="small">Orange: the way there. Blue dashed: the way back. Arrows mark one-way streets.</p>
+    </div>
+    <div class="map" data-net="inpe_drive" data-cell="oneway" data-mode="pick2"><div class="hint">Click two points</div></div>
+  </div>
+  <aside>Same two intersections: about 190 m one way and about 1.6 km back. Everyone who drives in São José dos Campos has felt this.</aside>
+</section>
+
+<section class="slide" id="cor-def">
+  <h2>Cost of Return: what it costs to get back</h2>
+  <div class="row even">
+    <div class="col center">
+      <p class="lead">For every street segment from <b>i</b> to <b>j</b>: the length of the shortest way from <b>j</b> back to <b>i</b>.</p>
+      <p>A small Cost of Return means there is a loop nearby: lose this segment and there is an easy way around. A large one means the network has <b>no local redundancy</b> there.</p>
+      <p>Only makes sense with arrows: without direction, the way back is the same street.</p>
+      <p class="small">Soares, Carvalho &amp; Santos. Cost of Return: a new index for robustness analysis in directed and geographic networks. INPE · FGV · Cemaden.</p>
+    </div>
+    <img class="fig" src="img/grid_cor.png" alt="Directed 4 by 4 grid with arrows coloured by Cost of Return; the edge from 15 to 11 has the highest value">
+  </div>
+  <aside>In the toy grid, edge 15 to 11 scores highest: nodes 11 and 15 are neighbours in space but far apart in the network. Betweenness looks at flow; CoR looks at cycles.</aside>
+</section>
+
+<section class="slide" id="cor-live">
+  <h2>Cost of Return around INPE, computed live</h2>
+  <div class="row">
+    <div class="col">
+      <div class="cell" data-cell="cor"></div>
+      <p>Orange segments are where a wrong turn, or a blocked street, sends you on a long detour. Those are the first places to check before a storm.</p>
+    </div>
+    <div class="map" data-net="inpe_drive" data-cell="cor"></div>
+  </div>
+  <aside>The definition is literally one line of networkx. Everything else in the paper is about doing this at city scale and testing what it predicts.</aside>
+</section>
+
+<section class="slide" id="method">
+  <h2>Testing 18 cities: remove the weakest links, watch them break</h2>
+  <div class="steps">
+    <div><b>Gather</b><span>8 × 8 km of each city from OpenStreetMap</span></div>
+    <div><b>Clean</b><span>Keep the part where every place reaches every other</span></div>
+    <div><b>Score</b><span>Cost of Return and betweenness for each segment</span></div>
+    <div><b>Attack</b><span>Remove the top 1% … 10% of segments</span></div>
+    <div><b>Measure</b><span>How much of the city still holds together</span></div>
+  </div>
+  <div class="row wide-left" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+    <img class="fig" src="img/wccs.png" alt="Box plots of the share of the city still connected as 1 to 10 percent of segments are removed, by CoR, betweenness, targeted random and random">
+    <div class="col center">
+      <p>Removing high Cost of Return segments breaks cities apart <b>faster</b> than removing high-betweenness ones, or main roads, or random ones.</p>
+      <p>Removing 10% of segments at random leaves 99% of every city connected.</p>
+    </div>
+  </div>
+  <aside>Lower is more fragmented. The blue boxes (CoR) drop fastest. Random failures barely matter; targeted ones do. That is why knowing which segments to protect matters.</aside>
+</section>
+
+<section class="slide" id="sjc">
+  <h2>São José dos Campos breaks apart first</h2>
+  <div class="row" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
+    <div class="col center">
+      <div class="big">28%</div>
+      <p class="lead">of the city stays connected after removing the 10% of segments with the highest Cost of Return. The lowest of all 18 cities, tied with Cardiff.</p>
+      <p>Dendritic sprawl: cul-de-sacs, gated communities, the river and the railway cut local links, and a few regional highways become single points of failure.</p>
+      <p class="small">Red: removed segments. Green, orange, blue: the three largest pieces left. Black: cut off from all three.</p>
+    </div>
+    <img class="fig" src="img/sjc_divided.jpg" alt="Map of São José dos Campos split into three coloured pieces after the top 10 percent CoR segments are removed">
+  </div>
+  <aside>This is our city. Ask students who live in the orange (north) or green (east) region how many ways they have to reach the centre.</aside>
+</section>
+
+<section class="slide" id="grids">
+  <h2>Grids hold together</h2>
+  <div class="figpair">
+    <figure><img src="img/sp_divided.jpg" alt="São Paulo after the same removal, mostly one large piece"><figcaption><b>São Paulo · 80%</b> stays connected</figcaption></figure>
+    <figure><img src="img/berlin_divided.jpg" alt="Berlin after the same removal, mostly one large piece"><figcaption><b>Berlin · 91%</b> stays connected</figcaption></figure>
+  </div>
+  <aside>Tight, uniform blocks and continuous boulevards give many ways around any blocked segment.</aside>
+</section>
+
+<section class="slide" id="rank">
+  <h2>Resilience differs sharply between cities</h2>
+  <div class="row" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+    <div class="bars" id="bars"></div>
+    <div class="col center">
+      <p>Share of each city still connected after removing its top 10% Cost of Return segments.</p>
+      <p>The ranking follows the shape of the street network, not the size or wealth of the city.</p>
+      <p class="small">18 cities, 8 × 8 km window each.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="planning">
+  <h2>Back to São Sebastião: what planners can do</h2>
+  <div class="cards tall" style="margin-top:1rem">
+    <div class="card"><h3>Find weak points</h3><p>Flag the segments whose failure fragments the network first, before any storm.</p></div>
+    <div class="card"><h3>Prioritise</h3><p>Target reinforcement, slope stabilisation and maintenance where Cost of Return is highest.</p></div>
+    <div class="card"><h3>Keep a way back</h3><p>Plan evacuation and relief routes so every area keeps a way out and a way back.</p></div>
+  </div>
+  <p class="lead" style="margin-top:2rem">No traffic simulation needed: only the street network, which OpenStreetMap already has for almost every city.</p>
+  <aside>Return to the opening question: yes, much of it could have been known before the rain, from the network alone.</aside>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide dark statement" id="part4">
+  <div class="part">Part 4</div>
+  <h1>Your turn</h1>
+  <p class="lead" style="margin-top:1rem">Any place you know, any network you study.</p>
+</section>
+
+<section class="slide" id="streetnets">
+  <h2>StreetNets: the same analysis, no code</h2>
+  <div class="row" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">
+    <div class="col center">
+      <p>Download and analyse the street network of any area: pick a point, a place name, a box or a drawn polygon.</p>
+      <p>Statistics, interactive maps, a database of 18 cities, and exports to Shapefile, GeoJSON, GeoPackage and more.</p>
+      <p class="lead"><a href="https://streetnets.streamlit.app" target="_blank" rel="noopener">streetnets.streamlit.app</a></p>
+      <p class="small">Centrality and robustness run in the local version: <code>pip install git+https://github.com/gioguarnieri/Streetnets.git</code></p>
+    </div>
+    <img class="fig" src="img/streetnets_home.jpg" alt="StreetNets home page">
+  </div>
+  <aside>Open the app a few minutes before this slide: the free Streamlit tier sleeps when nobody uses it.</aside>
+</section>
+
+<section class="slide" id="lite">
+  <h2>Retrieve any area, right here</h2>
+  <div class="sn">
+    <div class="col">
+      <form id="snform">
+        <label>Latitude<input name="lat" type="number" step="0.000001" value="-23.2085"></label>
+        <label>Longitude<input name="lon" type="number" step="0.000001" value="-45.8600"></label>
+        <label>Box size (in meters)<input name="dist" type="number" min="100" max="1500" step="100" value="500"></label>
+        <label>Network type<select name="kind"><option>all</option><option>drive</option><option>walk</option><option>bike</option></select></label>
+        <div class="full" style="display:flex;gap:.6rem;align-items:center"><button class="btn" type="submit">Retrieve data</button><button class="btn" type="button" id="snbet" style="background:var(--blue);color:#fff">Find chokepoints</button></div>
+      </form>
+      <div class="status" id="snstatus">Showing INPE (cached). Click the map to move the point.</div>
+      <div class="metrics" id="snmetrics"></div>
+      <pre class="snippet" id="sncode" style="font-size:.68rem"></pre>
+    </div>
+    <div class="map" id="snmap"></div>
+  </div>
+  <aside>Live download from OpenStreetMap through osmnx, inside the browser. Public servers can take 10–60 s; results are saved in each browser, so a second request is instant. Ask students to use different places rather than all retrieving the same one at once.</aside>
+</section>
+
+<section class="slide" id="handson">
+  <h2>Hands-on: 15 minutes</h2>
+  <div class="row even">
+    <div class="col">
+      <p class="lead">Pick a place you know: your hometown, a field site, a neighbourhood that floods.</p>
+      <ol>
+        <li>Retrieve a box of 300 to 800 m on the previous slide (or in StreetNets).</li>
+        <li>Find its <b>chokepoints</b>.</li>
+        <li>Ask: if the top chokepoint were blocked by a landslide or flood, who would be cut off?</li>
+        <li>Write one sentence you could tell the Civil Defence.</li>
+      </ol>
+    </div>
+    <div class="col center">
+      <div class="geo"><h3>Tips</h3><p>Small boxes are fast. “drive” shows one-way streets; “all” adds footpaths. If the download is slow, someone else may be using the same server: wait or try a smaller box.</p></div>
+    </div>
+  </div>
+  <aside>Walk around. Collect two or three sentences to read aloud at the end.</aside>
+</section>
+
+<section class="slide" id="homework">
+  <h2>Homework: compare two places</h2>
+  <div class="row even">
+    <div class="col">
+      <p>In Google Colab, with the full osmnx:</p>
+      <pre class="snippet" id="hwcode">!pip install osmnx
+import osmnx as ox, networkx as nx
+
+G = ox.graph_from_point((-23.2085, -45.8600), dist=500,
+                        network_type="drive")
+U = ox.convert.to_undirected(G)
+share = nx.edge_betweenness_centrality(U, weight="length")
+top = max(share, key=share.get)
+U.remove_edge(*top)
+pieces = list(nx.connected_components(U))
+print(len(pieces), "pieces after removing the top chokepoint")</pre>
+      <button class="btn" type="button" id="hwcopy" style="align-self:flex-start">Copy code</button>
+    </div>
+    <div class="col center">
+      <ol>
+        <li>Run it for two places: one grid-like, one sprawling.</li>
+        <li>Remove the top 1, 5 and 10 chokepoints in each.</li>
+        <li>Which one breaks first? Use a map to explain why.</li>
+      </ol>
+      <p class="small">One page, with two maps.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide dark statement" id="takeaways">
+  <h1>Three things to keep</h1>
+  <div class="cards tall" style="margin-top:1.4rem">
+    <div class="card"><h3>Networks are everywhere</h3><p>Rivers, streets, species, people: things plus connections.</p></div>
+    <div class="card"><h3>Five questions</h3><p>Hubs, routes, chokepoints, what gets cut off, how things spread.</p></div>
+    <div class="card"><h3>Structure is risk</h3><p>Where a city breaks first can be read from its streets, before the disaster.</p></div>
+  </div>
+</section>
+
+<section class="slide dark statement" id="thanks">
+  <h1>Thank you. Questions?</h1>
+  <p class="lead" style="margin-top:1.2rem">giovanniguarnierisoares@gmail.com</p>
+  <p class="lead"><a href="https://streetnets.streamlit.app" target="_blank" rel="noopener">streetnets.streamlit.app</a></p>
+  <img class="logo" src="img/inpe_logo.png" alt="INPE logo">
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="pyst">Python: loading…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data/cache.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

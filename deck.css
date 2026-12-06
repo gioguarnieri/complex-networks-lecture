@@ -1,0 +1,142 @@
+/*
+VOICE: a field lecture from INPE: confident, plain, a bit playful; numbers carry the drama.
+IDEA: a survey map. Every slide is a sheet from a network atlas of the campus and the coast.
+PICTURE: live street networks drawn on the real map, coloured by the metric of the moment.
+COLOUR and TYPE: INPE blue leads, INPE orange marks what matters, deep navy for statement slides. Archivo + Source Sans 3.
+LAYOUT: 16:9 sheets sized in rem; map right, words and code left; statements centred on navy.
+*/
+:root{
+  --blue:#0077BA; --orange:#F39200; --navy:#062B45; --ink:#0F1E29; --muted:#4A5D6B;
+  --paper:#FFFFFF; --mist:#EEF5FA; --line:#C9DCE9; --code:#0B2233;
+  --W:min(100vw,177.78vh);
+}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(var(--W)/80)}
+body{margin:0;background:#04121d;color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;overflow:hidden;height:100vh}
+#deck{position:absolute;left:50%;top:50%;width:80rem;height:45rem;transform:translate(-50%,-50%);overflow:hidden;background:var(--paper)}
+.slide{position:absolute;inset:0;padding:3rem 3.5rem 2.6rem;display:none;flex-direction:column;background:var(--paper)}
+.slide.on{display:flex;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(.4rem)}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+.slide.dark{background:var(--navy);color:#EAF3FA}
+.slide.dark h1,.slide.dark h2{color:#fff}
+h1,h2,h3{font-family:"Archivo",sans-serif;margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:3.6rem;font-weight:800}
+h2{font-size:2.15rem;font-weight:750;color:var(--navy);margin-bottom:1.1rem}
+h3{font-size:1.15rem;font-weight:700;color:var(--navy);margin-bottom:.35rem}
+p,li{font-size:1.05rem;line-height:1.45;margin:0 0 .6rem}
+.lead{font-size:1.35rem;line-height:1.4;color:var(--muted);max-width:44rem}
+.dark .lead{color:#B9D3E6}
+.small{font-size:.8rem;color:var(--muted)}
+.dark .small{color:#9DBBD1}
+b,strong{font-weight:700}
+.hl{color:var(--blue);font-weight:700}
+.dark .hl{color:#7CC4F0}
+a{color:var(--blue)}
+.dark a{color:#7CC4F0}
+.num{position:absolute;right:1.6rem;bottom:1rem;font-size:.75rem;color:var(--muted)}
+.dark .num{color:#7D9DB5}
+
+/* layouts */
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2rem;flex:1;min-height:0}
+.row.even{grid-template-columns:1fr 1fr}
+.row.wide-left{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.col{display:flex;flex-direction:column;min-height:0;gap:.8rem}
+.center{justify-content:center;align-items:flex-start}
+.statement{justify-content:center}
+.statement h1{font-size:3.3rem;max-width:62rem}
+.cover h1{font-size:4.6rem;max-width:56rem}
+.cover .who{margin-top:2.2rem;font-size:1.15rem;color:#B9D3E6}
+.logo{position:absolute;right:3.5rem;bottom:2.6rem;height:4.6rem;background:#fff;padding:.4rem .6rem;border-radius:.4rem}
+.part{font-family:"Archivo";font-weight:700;color:var(--orange);font-size:1.1rem;margin-bottom:.8rem}
+
+/* map + legend */
+.map{flex:1;min-height:0;border-radius:.6rem;overflow:hidden;background:var(--mist);position:relative}
+.legend{position:absolute;left:.6rem;bottom:.6rem;z-index:500;background:rgba(255,255,255,.94);padding:.35rem .6rem;border-radius:.35rem;font-size:.75rem;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15);max-width:70%}
+.legend .ramp{height:.5rem;width:9rem;border-radius:.2rem;background:linear-gradient(90deg,#CFE3F1,#0077BA 55%,#F39200);margin:.2rem 0}
+.legend .ends{display:flex;justify-content:space-between}
+.hint{position:absolute;right:.6rem;top:.6rem;z-index:500;background:var(--navy);color:#fff;font-size:.78rem;padding:.3rem .6rem;border-radius:.3rem}
+.leaflet-container{font:inherit;background:var(--mist)}
+.leaflet-tile-pane{filter:grayscale(1) brightness(1.06) contrast(.8);opacity:.6}
+
+/* code cells */
+.cell{background:var(--code);border-radius:.6rem;padding:.7rem .8rem .6rem;color:#DCEAF5;display:flex;flex-direction:column;gap:.45rem}
+.cell textarea{font:500 .72rem/1.45 "JetBrains Mono",ui-monospace,monospace;background:transparent;color:#E6F1FA;border:0;resize:none;outline:none;width:100%;white-space:pre;overflow:auto;tab-size:4}
+.cell textarea:focus{outline:1px solid #2E5D80;border-radius:.2rem}
+.cell .bar{display:flex;align-items:center;gap:.6rem}
+.cell button,.btn{font:700 .8rem "Archivo";background:var(--orange);color:#1b1100;border:0;border-radius:.35rem;padding:.4rem .9rem;cursor:pointer;min-height:2rem}
+.cell button:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cell button[disabled]{opacity:.5;cursor:wait}
+.badge{font-size:.7rem;color:#9DBBD1}
+.badge.live{color:#FFC266}
+.cell pre{margin:0;font:600 .82rem/1.45 "JetBrains Mono",monospace;color:#FFFFFF;background:#0F3049;border-radius:.35rem;padding:.45rem .6rem;white-space:pre-wrap;min-height:2.2rem}
+.cell pre.err{color:#FFB4A8}
+
+/* chips: same idea elsewhere */
+.elsewhere{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.elsewhere span{font-size:.82rem;background:var(--mist);border-radius:1rem;padding:.2rem .7rem;color:var(--navy)}
+.elsewhere .k{background:none;padding:0;font-weight:700;color:var(--muted)}
+.geo{border-left:0;background:var(--mist);border-radius:.5rem;padding:.6rem .8rem}
+.geo p{margin:0}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card{background:var(--mist);border-radius:.6rem;padding:.9rem 1rem}
+.card svg{width:100%;height:6.2rem;display:block;margin-bottom:.4rem}
+.card p{font-size:1rem;margin:0}
+.dark .card{background:#0C3A5B}
+.dark .card h3{color:#fff}
+
+table{border-collapse:collapse;width:100%;font-size:1.15rem}
+th{text-align:left;font-family:"Archivo";color:var(--navy);border-bottom:2px solid var(--navy);padding:.45rem .6rem}
+td{border-bottom:1px solid var(--line);padding:.85rem .6rem;vertical-align:top}
+td:first-child{font-weight:700;color:var(--blue)}
+
+.fig{width:100%;flex:1;min-height:0;object-fit:contain}
+.figpair{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;flex:1;min-height:0}
+.figpair figure{margin:0;display:flex;flex-direction:column;min-height:0}
+.figpair img{flex:1;min-height:0;width:100%;object-fit:contain}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.3rem}
+.big{font-family:"Archivo";font-weight:800;font-size:5rem;color:var(--orange);line-height:1}
+
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;margin-bottom:1rem}
+.steps div{background:var(--mist);border-radius:.5rem;padding:.6rem .7rem}
+.steps b{display:block;font-family:"Archivo";color:var(--blue);font-size:.95rem}
+.steps span{font-size:.85rem}
+
+.bars{display:grid;grid-template-columns:9rem 1fr 2.6rem;gap:.22rem .6rem;align-items:center;font-size:.8rem}
+.bars .b{height:.75rem;border-radius:.2rem;background:var(--blue)}
+.bars .b.me{background:var(--orange)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.bars .me-l{font-weight:700}
+
+/* coast schematic */
+#coast svg{width:100%;height:100%}
+#coast .seg{stroke:#0077BA;stroke-width:8;stroke-linecap:round;cursor:pointer}
+#coast .seg.cut{stroke:#F39200;stroke-dasharray:4 10}
+#coast .town{fill:#fff;stroke:#062B45;stroke-width:3}
+#coast .town.iso{fill:#F39200}
+#coast text{font:600 19px "Source Sans 3";fill:#0F1E29}
+#coast .exit{font-weight:700;fill:#0077BA;font-size:19px}
+
+/* streetnets lite */
+.sn{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:1.4rem;flex:1;min-height:0}
+.sn form{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .8rem;align-content:start}
+.sn label{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:.2rem}
+.sn input,.sn select{font:1rem "Source Sans 3";padding:.4rem .5rem;border:1px solid var(--line);border-radius:.35rem;background:#F8FBFD;color:var(--ink)}
+.sn .full{grid-column:1/-1}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem .8rem;margin-top:.6rem}
+.metrics div{font-size:.72rem;color:var(--muted)}
+.metrics b{display:block;font:600 1.35rem "Source Sans 3";color:var(--ink)}
+.status{font-size:.82rem;color:var(--muted);min-height:1.2rem}
+pre.snippet{font:500 .78rem/1.5 "JetBrains Mono",monospace;background:var(--code);color:#E6F1FA;padding:.8rem 1rem;border-radius:.5rem;margin:0;white-space:pre;overflow:auto}
+
+/* notes + help */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:32vh;overflow:auto;background:#0b1b27f2;color:#E6F1FA;font-size:15px;line-height:1.5;padding:12px 20px;display:none;z-index:2000}
+#notes.on{display:block}
+#pyst{position:fixed;left:10px;bottom:8px;font:12px "Source Sans 3";color:#7D9DB5;z-index:1500}
+.slide aside{display:none}
+
+.cards.tall .card{padding:1.4rem 1.4rem 1.6rem}
+.cards.tall .card h3{font-size:1.45rem;margin-bottom:.6rem}
+.cards.tall .card p{font-size:1.15rem}
