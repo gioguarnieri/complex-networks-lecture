@@ -1,0 +1,140 @@
+"""Draw the deck's small network diagrams from coordinates, so every edge ends on a node.
+
+Run from the deck folder:  python3 py/drawings.py
+It rewrites the SVG between <!--svg:NAME--> and <!--/svg--> in index.html. Colours come from deck.css classes.
+"""
+import math, os, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+W, H = 300, 170
+
+
+def svg(label, body, h=H):
+    return f'<svg viewBox="0 0 {W} {h}" role="img" aria-label="{label}">{body}</svg>'
+
+
+def nodes_svg(P, r=7, big=(), off=(), rbig=11, sizes=None):
+    out = []
+    for k, (x, y) in P.items():
+        rr = sizes[k] if sizes else (rbig if k in big else r)
+        cls = "g-node" + (" big" if k in big else "") + (" off" if k in off else "")
+        out.append(f'<circle class="{cls}" cx="{x}" cy="{y}" r="{rr}"/>')
+    return "".join(out)
+
+
+def line(P, a, b, cls="g-edge", extra=""):
+    (x1, y1), (x2, y2) = P[a], P[b]
+    return f'<line class="{cls}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"{extra}/>'
+
+
+def arrow(P, a, b, ra=7, rb=7):
+    (x1, y1), (x2, y2) = P[a], P[b]
+    d = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / d, (y2 - y1) / d
+    sx, sy = x1 + ux * ra, y1 + uy * ra
+    tx, ty = x2 - ux * (rb + 2), y2 - uy * (rb + 2)          # tip just outside the target node
+    bx, by = tx - ux * 9, ty - uy * 9
+    head = f'<path class="g-arrow" d="M{tx:.1f},{ty:.1f} L{bx - uy * 5:.1f},{by + ux * 5:.1f} L{bx + uy * 5:.1f},{by - ux * 5:.1f} Z"/>'
+    return f'<line class="g-edge" x1="{sx:.1f}" y1="{sy:.1f}" x2="{bx:.1f}" y2="{by:.1f}"/>' + head
+
+
+def rivers():
+    P = {"s1": (30, 22), "s2": (92, 14), "s3": (22, 98), "s4": (150, 18), "s5": (214, 14), "s6": (276, 52),
+         "c1": (68, 58), "c2": (88, 116), "c3": (190, 58), "c4": (226, 112), "o": (160, 154)}
+    E = [("s1", "c1", 3), ("s2", "c1", 3), ("c1", "c2", 5), ("s3", "c2", 3), ("s4", "c3", 3), ("s5", "c3", 3),
+         ("c3", "c4", 5), ("s6", "c4", 3), ("c2", "o", 8), ("c4", "o", 8)]
+    body = "".join(line(P, a, b, "g-river", f' stroke-width="{w}"') for a, b, w in E)
+    return svg("A river network: streams join at confluences and flow to one outlet", body + nodes_svg(P, big=("o",)))
+
+
+def streets():
+    xs, ys = [36, 112, 188, 264], [30, 88, 146]
+    P = {f"{i}{j}": (x, y) for i, x in enumerate(xs) for j, y in enumerate(ys)}
+    E = []
+    for i in range(4):
+        for j in range(3):
+            if i < 3 and not (i == 1 and j == 1):
+                E.append((f"{i}{j}", f"{i + 1}{j}"))
+            if j < 2 and not (i == 3 and j == 0):
+                E.append((f"{i}{j}", f"{i}{j + 1}"))
+    body = "".join(line(P, a, b) for a, b in E)
+    return svg("A street grid: intersections joined by street segments", body + nodes_svg(P))
+
+
+def habitat():
+    P = {"a": (40, 40), "b": (110, 28), "c": (82, 108), "d": (166, 84), "e": (232, 40), "f": (262, 126), "g": (170, 150), "h": (28, 142)}
+    S = {"a": 13, "b": 8, "c": 15, "d": 10, "e": 14, "f": 9, "g": 7, "h": 7}
+    E = [("a", "b"), ("a", "c"), ("b", "d"), ("c", "d"), ("d", "e"), ("d", "g"), ("g", "f"), ("c", "h"), ("e", "f")]
+    body = "".join(line(P, a, b) for a, b in E)
+    return svg("Habitat patches of different sizes linked by corridors", body + nodes_svg(P, sizes=S))
+
+
+def foodweb():
+    P = {"p1": (50, 150), "p2": (150, 150), "p3": (250, 150), "h1": (60, 86), "h2": (150, 86), "h3": (240, 86), "t1": (100, 22), "t2": (200, 22)}
+    E = [("p1", "h1"), ("p1", "h2"), ("p2", "h2"), ("p3", "h2"), ("p3", "h3"), ("h1", "t1"), ("h2", "t1"), ("h2", "t2"), ("h3", "t2")]
+    body = "".join(arrow(P, a, b) for a, b in E)
+    return svg("A food web: arrows from each species to the one that eats it", body + nodes_svg(P))
+
+
+def flights():
+    P = {"A": (96, 86), "B": (206, 70), "1": (24, 34), "2": (30, 140), "3": (110, 156), "4": (60, 14), "5": (272, 22), "6": (280, 118), "7": (210, 154), "8": (160, 16)}
+    E = [("A", "B"), ("A", "1"), ("A", "2"), ("A", "3"), ("A", "4"), ("A", "8"), ("B", "5"), ("B", "6"), ("B", "7"), ("B", "8"), ("A", "7")]
+    body = "".join(line(P, a, b) for a, b in E)
+    return svg("Flight routes: two hub airports carry most connections", body + nodes_svg(P, big=("A", "B")))
+
+
+def friends():
+    P = {"a": (30, 50), "b": (78, 22), "c": (96, 82), "d": (40, 128), "e": (150, 86), "f": (206, 82), "g": (262, 30), "h": (272, 120), "i": (222, 150)}
+    E = [("a", "b"), ("a", "c"), ("b", "c"), ("c", "d"), ("a", "d"), ("c", "e"), ("e", "f"), ("f", "g"), ("f", "h"), ("g", "h"), ("h", "i"), ("f", "i")]
+    body = "".join(line(P, a, b) for a, b in E)
+    return svg("Two friend groups joined through one person", body + nodes_svg(P, big=("e",)))
+
+
+# ---- disaster vocabulary: one small road network, three questions ----
+BASE = {"a": (24, 74), "b": (86, 74), "g": (86, 132), "c": (150, 74), "d": (214, 24), "e": (214, 124), "f": (276, 74)}
+BASE_E = [("a", "b"), ("b", "g"), ("b", "c"), ("c", "d"), ("c", "e"), ("d", "f"), ("e", "f")]
+
+
+def xmark(x, y, s=8):
+    return f'<path class="g-x" d="M{x - s},{y - s} L{x + s},{y + s} M{x + s},{y - s} L{x - s},{y + s}"/>'
+
+
+def vulnerability():
+    P = BASE; cut = ("b", "c")
+    body = "".join(line(P, a, b, "g-cut" if (a, b) == cut else "g-edge") for a, b in BASE_E)
+    (x1, y1), (x2, y2) = P["b"], P["c"]
+    body += xmark((x1 + x2) / 2, y1)
+    return svg("One blocked segment cuts three places off from the rest", body + nodes_svg(P, off=("a", "b", "g")), 156)
+
+
+def robustness():
+    xs, ys = [24, 108, 192, 276], [20, 78, 136]
+    P = {f"{i}{j}": (x, y) for i, x in enumerate(xs) for j, y in enumerate(ys)}
+    E = [(f"{i}{j}", f"{i + 1}{j}") for i in range(3) for j in range(3)] + [(f"{i}{j}", f"{i}{j + 1}") for i in range(4) for j in range(2)]
+    cuts = {("00", "10"), ("21", "31"), ("12", "22"), ("11", "12")}
+    body = "".join(line(P, a, b, "g-cut" if (a, b) in cuts else "g-edge") for a, b in E)
+    for a, b in cuts:
+        (x1, y1), (x2, y2) = P[a], P[b]
+        body += xmark((x1 + x2) / 2, (y1 + y2) / 2, 6)
+    return svg("A grid with four blocked segments that still holds together in one piece", body + nodes_svg(P), 156)
+
+
+def resilience():
+    P = BASE; cut = ("c", "d")
+    body = "".join(line(P, a, b, "g-cut" if (a, b) == cut else "g-edge") for a, b in BASE_E)
+    pts = " ".join(f"{P[k][0]},{P[k][1]}" for k in ("c", "e", "f", "d"))
+    body += f'<polyline class="g-detour" points="{pts}"/>'
+    (x1, y1), (x2, y2) = P["c"], P["d"]
+    body += xmark((x1 + x2) / 2, (y1 + y2) / 2)
+    return svg("A blocked segment with a longer detour around it", body + nodes_svg(P), 156)
+
+
+DRAW = {"rivers": rivers, "streets": streets, "habitat": habitat, "foodweb": foodweb, "flights": flights,
+        "friends": friends, "vulnerability": vulnerability, "robustness": robustness, "resilience": resilience}
+
+if __name__ == "__main__":
+    path = os.path.join(HERE, "..", "index.html")
+    html = open(path, encoding="utf-8").read()
+    for name, fn in DRAW.items():
+        html, n = re.subn(rf"<!--svg:{name}-->.*?<!--/svg-->", lambda m: f"<!--svg:{name}-->{fn()}<!--/svg-->", html, flags=re.S)
+        print(name, "placed" if n else "NO MARKER")
+    open(path, "w", encoding="utf-8").write(html)

@@ -1,9 +1,9 @@
 """Build deck/data/cache.js: the INPE networks, the slide code cells and their results.
 
-Run from the deck folder:  python py/build_cache.py path/to/inpe_all.graphml path/to/inpe_drive.graphml
-(or with no arguments to download the two networks with osmnx)
+Run from the deck folder:  python py/build_cache.py [path/to/inpe_drive.graphml]
+(with no argument it downloads the network with osmnx). data/coast.json, if present, is bundled too.
 """
-import contextlib, io, json, math, os, sys
+import contextlib, io, json, math, os, sys, time
 
 import networkx as nx
 import osmnx as ox
@@ -15,68 +15,65 @@ import deck_lib as dl  # noqa: E402
 INPE = (-23.2085, -45.8600)
 
 CELLS = {
-"intro": '''G = load("inpe_campus")
+"intro": """G = load("inpe")
 print(G.number_of_nodes(), "intersections")
-print(G.number_of_edges(), "street and path segments")
+print(G.number_of_edges(), "street segments")
 km = sum(d["length"] for u, v, d in G.edges(data=True)) / 1000
-print(round(km, 1), "km of streets and paths")''',
+print(round(km, 1), "km of streets")""",
 
-"degree": '''G = load("inpe_campus")
-deg = dict(G.degree())          # connections per junction
-hub = max(deg, key=deg.get)
-print("Busiest junction:", deg[hub], "connections")
-print("Average junction:", round(sum(deg.values()) / len(deg), 1))
-show(deg, label="connections")''',
+"degree": """G = load("inpe")
+deg = dict(G.degree())          # streets meeting at each junction
+print("Dead ends:", sum(1 for d in deg.values() if d == 1))
+print("Busiest junction:", max(deg.values()), "streets")
+show(deg, label="streets meeting here")""",
 
-"path": '''G = load("inpe_campus")
+"path": """G = load("inpe")
 a, b = picks()                  # the two points you clicked
 route = nx.shortest_path(G, a, b, weight="length")
 metres = nx.shortest_path_length(G, a, b, weight="length")
 print("Shortest route:", round(metres), "m")
 print("Segments used:", len(route) - 1)
-show_route(route)''',
+show_route(route)""",
 
-"betweenness": '''G = load("inpe_campus")
+"betweenness": """G = load("inpe")
 share = nx.edge_betweenness_centrality(G, weight="length")
 top = max(share, key=share.get)
-name = G.edges[top]["name"] or "an unnamed path"
-print("Top chokepoint:", name)
-print("Routes through it:", round(100 * share[top]), "%")
-show(share, on="edges", label="share of shortest routes")''',
+print("Top chokepoint:", G.edges[top]["name"] or "unnamed")
+print("Shortest routes through it:", round(100 * share[top]), "%")
+show(share, on="edges", label="share of routes", mark=top)""",
 
-"components": '''G = load("inpe_campus")
+"components": """G = load("inpe")
 G.remove_edges_from(blocked())  # the segments you clicked
 pieces = list(nx.connected_components(G))
-biggest = max(len(p) for p in pieces)
+cut = len(G) - max(len(p) for p in pieces)
 print("Pieces:", len(pieces))
-pct = round(100 * biggest / len(G))
-print("Largest piece keeps", pct, "% of intersections")
-show_parts(pieces)''',
+print("Intersections cut off:", cut)
+show_parts(pieces)""",
 
-"spread": '''G = load("inpe_campus")
-start = picks()[0]              # where the spill starts
+"spread": """G = load("inpe")
+start = picks()[0]              # where it starts
 steps = nx.single_source_shortest_path_length(G, start, cutoff=6)
 print("Reached", len(steps), "of", len(G), "intersections")
-show(steps, label="steps from the start")''',
+show(steps, label="steps from the start")""",
 
-"oneway": '''D = load("inpe_drive", directed=True)   # arrows: one-way streets
+"oneway": """D = load("inpe", directed=True)   # one-way streets are arrows
 a, b = picks()
 there = nx.shortest_path_length(D, a, b, weight="length")
 back = nx.shortest_path_length(D, b, a, weight="length")
 print("Going there:", round(there), "m")
 print("Coming back:", round(back), "m")
 show_route(nx.shortest_path(D, a, b, weight="length"),
-           nx.shortest_path(D, b, a, weight="length"))''',
+           nx.shortest_path(D, b, a, weight="length"))""",
 
-"cor": '''D = load("inpe_drive", directed=True)
+"cor": """D = load("inpe", directed=True)
 cor = {}
-for i, j in D.edges():
-    # Cost of Return: from j, how far back to i?
-    cor[(i, j)] = nx.shortest_path_length(D, j, i, weight="length")
+for j in D:                     # from each junction j ...
+    back = nx.single_source_dijkstra_path_length(D, j, weight="length")
+    for i in D.predecessors(j):  # ... how far back to i?
+        cor[(i, j)] = back[i]
 worst = max(cor, key=cor.get)
-print("Segments:", len(cor))
 print("Highest Cost of Return:", round(cor[worst]), "m")
-show(cor, on="edges", label="Cost of Return (m)")''',
+show(cor, on="edges", label="Cost of Return (m)", mark=worst)""",
 }
 
 
@@ -109,60 +106,66 @@ def central(data):
 
 
 def main():
-    if len(sys.argv) == 3:
-        G_all, G_drive = ox.load_graphml(sys.argv[1]), ox.load_graphml(sys.argv[2])
+    if len(sys.argv) == 2:
+        G = ox.load_graphml(sys.argv[1])
     else:
-        G_all = ox.graph_from_point(INPE, dist=500, network_type="all")
-        G_drive = ox.graph_from_point(INPE, dist=500, network_type="drive")
-    campus = dl.to_deck_json(G_all, "INPE campus (all paths)")
-    drive = dl.to_deck_json(G_drive, "INPE area (driving)", largest_scc=True)
-    dl.register("inpe_campus", campus)
-    dl.register("inpe_drive", drive)
+        G = ox.graph_from_point(INPE, dist=1000, network_type="drive")
+    inpe = dl.to_deck_json(G, "INPE area, driving, 2 x 2 km", largest_scc=True)
+    dl.register("inpe", inpe)
+    coast_path = os.path.join(HERE, "..", "data", "coast.json")
+    coast = json.load(open(coast_path)) if os.path.exists(coast_path) else None
 
     # default clicks, so every slide has a result before anyone touches it
-    Gc = dl.load("inpe_campus")
-    bc = nx.edge_betweenness_centrality(Gc, weight="length")
-    ranked = sorted(bc, key=bc.get, reverse=True)
-    block = []
-    for e in ranked:  # block chokepoints until the campus splits
-        block.append(e)
-        H = Gc.copy(); H.remove_edges_from(block)
-        if nx.number_connected_components(H) > 1 and len(max(nx.connected_components(H), key=len)) < 0.9 * len(H):
-            break
-    D = dl.load("inpe_drive", directed=True)
+    U = dl.load("inpe")
+    # components: a cut of at most 3 segments that isolates the most intersections
+    # (minimum cuts between random pairs, max-flow; seeded so the build is repeatable)
+    import random
+    random.seed(1)
+    seen = {}
+    for _ in range(400):
+        s, t = random.sample(list(U), 2)
+        cut = frozenset(tuple(sorted(e)) for e in nx.minimum_edge_cut(U, s, t))
+        if cut in seen or len(cut) > 3:
+            continue
+        H = U.copy(); H.remove_edges_from(cut)
+        seen[cut] = len(H) - len(max(nx.connected_components(H), key=len))
+    block, best = max(seen.items(), key=lambda kv: (kv[1] / len(kv[0]) ** 1.5, sorted(kv[0])))
+    block = sorted(block)
+    D = dl.load("inpe", directed=True)
     dist = dict(nx.all_pairs_dijkstra_path_length(D, weight="length"))
-    best, ow = -1, None
+    gap_best, ow = -1, None
     for a in D:
         for b in D:
-            if a < b and dist[a][b] > 150 and dist[b][a] > 150:
-                gap = abs(dist[a][b] - dist[b][a])
-                if gap > best:
-                    best, ow = gap, [a, b]
+            if a < b and 150 < dist[a][b] < 400:
+                gap = dist[b][a] - dist[a][b]
+                if gap > gap_best:
+                    gap_best, ow = gap, [a, b]
     defaults = {
-        "intro": {}, "degree": {},
-        "path": {"picks": far_pair(campus)},
-        "betweenness": {},
+        "path": {"picks": far_pair(inpe)},
         "components": {"blocked": [list(e) for e in block]},
-        "spread": {"picks": [central(campus)]},
+        "spread": {"picks": [central(inpe)]},
         "oneway": {"picks": ow},
-        "cor": {},
     }
     cache = {}
     for cid, code in CELLS.items():
-        st = {"picks": defaults[cid].get("picks", []), "blocked": defaults[cid].get("blocked", [])}
+        d = defaults.get(cid, {})
+        st = {"picks": d.get("picks", []), "blocked": d.get("blocked", [])}
+        t = time.time()
         res = run_cell(code, st)
         cache[cid] = {"code": code, "state": st, **res}
-        print(f"--- {cid}\n{res['out']}")
+        print(f"--- {cid} ({time.time() - t:.2f} s)\n{res['out']}")
 
     out = os.path.join(HERE, "..", "data", "cache.js")
     with open(out, "w") as f:
-        f.write("window.DECK_DATA=" + json.dumps({"inpe_campus": campus, "inpe_drive": drive},
-                                                separators=(",", ":")) + ";\n")
+        data = {"inpe": inpe}
+        if coast:
+            data["coast"] = coast
+        f.write("window.DECK_DATA=" + json.dumps(data, separators=(",", ":")) + ";\n")
         f.write("window.DECK_CELLS=" + json.dumps(cache, separators=(",", ":")) + ";\n")
-        f.write("window.DECK_STATS=" + json.dumps({"inpe_campus": dl.stats(campus)}) + ";\n")
+        f.write("window.DECK_STATS=" + json.dumps({"inpe": dl.stats(inpe)}) + ";\n")
         with open(os.path.join(HERE, "deck_lib.py")) as lib:
             f.write("window.DECK_LIB=" + json.dumps(lib.read()) + ";\n")
-    print("blocked by default:", len(block), "segments")
+    print("blocked by default:", block, "cuts off", best)
     print("wrote", os.path.normpath(out), os.path.getsize(out) // 1024, "KB")
 
 

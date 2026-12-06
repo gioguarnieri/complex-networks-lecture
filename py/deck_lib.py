@@ -57,13 +57,17 @@ def blocked():
     return list(_STATE["blocked"])
 
 
-def show(values, on="nodes", label=""):
-    """Colour the map: values is {node: number} or {(u, v): number}."""
+def show(values, on="nodes", label="", mark=None):
+    """Colour the map: values is {node: number} or {(u, v): number}.
+    mark: one segment (u, v) to call out by its street name."""
     if on == "nodes":
         items = [[int(k), float(v)] for k, v in values.items()]
     else:
         items = [[int(k[0]), int(k[1]), float(v)] for k, v in values.items()]
-    _emit({"kind": "values", "on": on, "label": label, "items": items})
+    p = {"kind": "values", "on": on, "label": label, "items": items}
+    if mark is not None:
+        p["mark"] = [int(mark[0]), int(mark[1])]
+    _emit(p)
 
 
 def show_route(*routes):
@@ -105,8 +109,13 @@ def to_deck_json(G, name="", largest_scc=False):
 
 
 def stats(data):
-    """The same numbers Streetnets shows after a retrieval."""
-    edges = data["edges"]
+    """Street statistics, counting a two-way street once (the same graph load() builds)."""
+    seg = {}
+    for e in data["edges"]:
+        key = (min(e[1], e[2]), max(e[1], e[2]))
+        if key not in seg or e[3] < seg[key][3]:
+            seg[key] = e
+    edges = list(seg.values())
     total = sum(e[3] for e in edges)
     groups = {"A": 0, "B": 0, "C": 0}
     for e in edges:
