@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="deck.css?v=21">
+<link rel="stylesheet" href="deck.css?v=22">
 </head>
 <body>
 <main id="deck">
@@ -323,7 +323,7 @@
     <div class="coast-tally"><div><b id="ncut">0</b> villages cut off</div><div><b id="kmcut">0 km</b> of road cut off</div></div>
     <ol class="timeline" aria-label="What happened, 19 to 21 February 2023" hidden></ol>
   </div>
-  <aside>Ask the room first: where would two blocks cut off the most villages? Then click. São Sebastião, 18 and 19 February 2023, during Carnival. 682 mm of rain fell in 24 hours in Bertioga, the highest 24-hour total ever recorded in Brazil, and 626 mm in São Sebastião. 65 people died, 64 of them in São Sebastião, most in Vila Sahy; about 2,500 were displaced. Numerous landslides covered or destroyed stretches of the Rio-Santos road, and Barra do Sahy and Juquehy were cut off; rescuers had trouble reaching them in the first hours. The map has every drivable street from OpenStreetMap: the main roads, and the residential and other local streets drawn thinner. The km cut off counts all of them. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi das Cruzes, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and BR-101 towards Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but every one of them is isolated. What matters is the network, not the place. Simulate the disaster replays the road closures DER-SP posted, one step every few seconds, with a timeline along the bottom (press Stop to hold a step, or click any step to jump to it). The times are when DER-SP posted, from the 19 Feb 03:09 SP-098 closure in the Serra to Maresias reopening on 21 Feb at 08:30. From 19 Feb 15:16 the model cuts off Barra do Sahy, Baleia, Camburi, Boiçucanga and Maresias; at 20:47 that evening DER-SP wrote that people between Juquehy and Toque-Toque, in exactly those places, had no alternative route. When Toque-Toque reopened on the 20th, Maresias got its way out back but the four others did not, again as DER-SP said (no way out between km 157 and 174). Each closure is placed with the OpenStreetMap km posts. Left out: the km 178 flood (no reopening was reported), the Toque-Toque closure's extension to km 136 on the 20th (no effect on the network), and partial closures. The Tamoios stayed open throughout.</aside>
+  <aside>Ask the room first: where would two blocks cut off the most villages? Then click. São Sebastião, 18 and 19 February 2023, during Carnival. 682 mm of rain fell in 24 hours in Bertioga, the highest 24-hour total ever recorded in Brazil, and 626 mm in São Sebastião. 65 people died, 64 of them in São Sebastião, most in Vila Sahy; about 2,500 were displaced. Numerous landslides covered or destroyed stretches of the Rio-Santos road, and Barra do Sahy and Juquehy were cut off; rescuers had trouble reaching them in the first hours. The map has every drivable street from OpenStreetMap: the main roads, and the residential and other local streets drawn thinner. The km cut off counts all of them. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi das Cruzes, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and BR-101 towards Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but every one of them is isolated. What matters is the network, not the place. Simulate the disaster replays the road closures DER-SP posted, one step every few seconds, with a timeline along the bottom; at each step the map flies to what changed, and back out to the whole coast at the end (press Stop to hold a step, or click any step to jump to it). The times are when DER-SP posted, from the 19 Feb 03:09 SP-098 closure in the Serra to Maresias reopening on 21 Feb at 08:30. From 19 Feb 15:16 the model cuts off Barra do Sahy, Baleia, Camburi, Boiçucanga and Maresias; at 20:47 that evening DER-SP wrote that people between Juquehy and Toque-Toque, in exactly those places, had no alternative route. When Toque-Toque reopened on the 20th, Maresias got its way out back but the four others did not, again as DER-SP said (no way out between km 157 and 174). Each closure is placed with the OpenStreetMap km posts. Left out: the km 178 flood (no reopening was reported), the Toque-Toque closure's extension to km 136 on the 20th (no effect on the network), and partial closures. The Tamoios stayed open throughout.</aside>
 </section>
 
 
@@ -562,8 +562,8 @@ print(round(100 * len(biggest) / len(U)), "% still connected")</pre>
 <div id="pyst">Python: loading…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/cache.js?v=21"></script>
-<script src="data/coast.js?v=21"></script>
-<script src="deck.js?v=21"></script>
+<script src="data/cache.js?v=22"></script>
+<script src="data/coast.js?v=22"></script>
+<script src="deck.js?v=22"></script>
 </body>
 </html>

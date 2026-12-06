@@ -476,7 +476,8 @@ function initCoast(el) {
   const b = L.latLngBounds([...d.villages.map(([, lat, lon]) => [lat, lon]), ...d.exits.map(([n]) => pos[n])]);
   const fit = () => { map.invalidateSize(); map.fitBounds(b, {paddingTopLeft: [130, 70], paddingBottomRight: [130, el.clientHeight * .2]}); };
   // the disaster replayed: each step is a DER-SP post, the closures in force after it, and the network's answer
-  const STEP_MS = 4500, bar = el.parentElement.querySelector(".coastbar"), tl = bar.querySelector(".timeline");
+  const STEP_MS = 5500, bar = el.parentElement.querySelector(".coastbar"), tl = bar.querySelector(".timeline");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let timer = null, sim = null, cur = -1;
   // the timeline: one button per DER-SP post; it appears with the simulation, and any step can be clicked
   const items = DIS.steps.map((st, k) => {
@@ -490,10 +491,26 @@ function initCoast(el) {
     cur = k;
     items.forEach((li, j) => { li.className = j < k ? "past" : j === k ? "now" : ""; li.firstChild.setAttribute("aria-current", j === k ? "step" : "false"); });
   }
+  // fly to what this step changed: the closure that opened or closed, and every street now cut off;
+  // a step that only reopens roads and leaves no one cut off goes back to the whole coast
+  function focus(k) {
+    const was = new Set(k ? DIS.steps[k - 1].closed : []), now = new Set(DIS.steps[k].closed);
+    const added = [...now].filter(id => !was.has(id)), changed = added.concat([...was].filter(id => !now.has(id)));
+    const off = lines.filter(pl => pl.state === "off");
+    if (!added.length && !off.length) { fit(); return; }
+    let bb = null;
+    const add = pl => { const b2 = pl.getBounds(); bb = bb ? bb.extend(b2) : L.latLngBounds(b2.getSouthWest(), b2.getNorthEast()); };
+    // the closures at the ends of the cut-off stretch belong in the frame too
+    const offNodes = new Set(off.flatMap(pl => pl.ends.map(String)));
+    const ends = [...now].filter(id => DIS.closures[id].edges.some(i => lines[i].ends.some(n => offNodes.has(String(n)))));
+    new Set([...changed, ...ends]).forEach(id => DIS.closures[id].edges.forEach(i => add(lines[i])));
+    off.forEach(add);
+    map.flyToBounds(bb, {paddingTopLeft: [270, 90], paddingBottomRight: [90, bar.offsetHeight + 80], maxZoom: off.length ? 14 : 12, duration: 1.4, animate: !calm});
+  }
   function show(k) {
     const st = DIS.steps[k];
     blocked.clear(); st.closed.forEach(id => DIS.closures[id].edges.forEach(i => blocked.add(i)));
-    tl.hidden = false; bar.classList.add("open"); mark(k); update();
+    tl.hidden = false; bar.classList.add("open"); mark(k); update(); focus(k);
   }
   function stopSim() { clearTimeout(timer); timer = null; if (sim) sim.textContent = "Simulate the disaster"; }
   function play(k) {
