@@ -37,7 +37,7 @@ def xy(lon, lat):  # metres, local equirectangular
 def road_path(d, ref, a, b):
     """Edge indices of the shortest way from node a to node b, preferring edges that carry the road's ref."""
     adj = {}
-    for i, (u, v, ln, r, g) in enumerate(d["edges"]):
+    for i, (u, v, ln, r, g, *_) in enumerate(d["edges"]):
         w = ln if ref in r else ln * 20
         adj.setdefault(u, []).append((v, i, w)); adj.setdefault(v, []).append((u, i, w))
     dist, prev, q = {a: 0}, {}, [(0, a)]
@@ -59,7 +59,7 @@ def chain(d, path):
     pos = {n: (x, y) for n, x, y in d["nodes"]}
     pts, seg_edge = [], []
     for i, frm in path:
-        u, v, ln, r, g = d["edges"][i]
+        u, v, ln, r, g, *_ = d["edges"][i]
         g = [tuple(p) for p in g]
         if math.dist(g[0], pos[frm]) > math.dist(g[-1], pos[frm]): g = g[::-1]
         for k, p in enumerate(g):
@@ -119,15 +119,15 @@ def split_at(d, ref, ends, posts, ch, new_id):
     if ch - c[k0] < 15 or c[k1] - ch < 15: return False
     t = (ch - c[k]) / ((c[k + 1] - c[k]) or 1)
     P = (pts[k][0] + t * (pts[k + 1][0] - pts[k][0]), pts[k][1] + t * (pts[k + 1][1] - pts[k][1]))
-    u, v, ln, r, g = d["edges"][i]
+    u, v, ln, r, g, *flag = d["edges"][i]
     frm = dict(p)[i]
     to = v if frm == u else u
     a = [to_lonlat(q) for q in pts[k0:k + 1]] + [to_lonlat(P)]
     b = [to_lonlat(P)] + [to_lonlat(q) for q in pts[k + 1:k1 + 1]]
     f = (ch - c[k0]) / (c[k1] - c[k0])
     d["nodes"].append([new_id, *to_lonlat(P)])
-    d["edges"][i] = [frm, new_id, round(ln * f, 1), r, a]
-    d["edges"].append([new_id, to, round(ln * (1 - f), 1), r, b])
+    d["edges"][i] = [frm, new_id, round(ln * f, 1), r, a, *flag]
+    d["edges"].append([new_id, to, round(ln * (1 - f), 1), r, b, *flag])
     return True
 
 

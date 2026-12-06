@@ -158,15 +158,43 @@ def main():
     out = os.path.join(HERE, "..", "data", "cache.js")
     with open(out, "w") as f:
         data = {"inpe": inpe}
-        if coast:
-            data["coast"] = coast
         f.write("window.DECK_DATA=" + json.dumps(data, separators=(",", ":")) + ";\n")
         f.write("window.DECK_CELLS=" + json.dumps(cache, separators=(",", ":")) + ";\n")
         f.write("window.DECK_STATS=" + json.dumps({"inpe": dl.stats(inpe)}) + ";\n")
         with open(os.path.join(HERE, "deck_lib.py")) as lib:
             f.write("window.DECK_LIB=" + json.dumps(lib.read()) + ";\n")
+    if coast:   # the coast has every street: packed in its own file, unpacked by deck.js
+        cout = os.path.join(HERE, "..", "data", "coast.js")
+        with open(cout, "w") as f:
+            f.write("window.DECK_COAST=" + json.dumps(pack_coast(coast), separators=(",", ":")) + ";\n")
+        print("wrote", os.path.normpath(cout), os.path.getsize(cout) // 1024, "KB")
     print("blocked by default:", block, "cuts off", best)
     print("wrote", os.path.normpath(out), os.path.getsize(out) // 1024, "KB")
+
+
+def pack_coast(c):
+    """Small ints instead of OpenStreetMap ids and degrees: node i at (x0 + x[i], y0 + y[i]) * 1e-5 degrees;
+    an edge is [u, v, metres, ref index, local flag, steps], the steps being the moves from u through the
+    inner points of its geometry, in 1e-5 degrees. Edge order is kept, so the closures' edge numbers still hold."""
+    x0, y0 = -46.3, -23.95
+    idx = {n: i for i, (n, _, _) in enumerate(c["nodes"])}
+    X = [round((lon - x0) * 1e5) for _, lon, _ in c["nodes"]]
+    Y = [round((lat - y0) * 1e5) for _, _, lat in c["nodes"]]
+    refs = sorted({e[3] for e in c["edges"]})
+    ri = {r: i for i, r in enumerate(refs)}
+    E = []
+    for u, v, ln, ref, geom, *flag in c["edges"]:
+        a, b = idx[u], idx[v]
+        g = [(round((lon - x0) * 1e5), round((lat - y0) * 1e5)) for lon, lat in geom]
+        if (g[0][0] - X[a]) ** 2 + (g[0][1] - Y[a]) ** 2 > (g[0][0] - X[b]) ** 2 + (g[0][1] - Y[b]) ** 2: g = g[::-1]
+        steps, px, py = [], X[a], Y[a]
+        for gx, gy in g[1:-1]:
+            steps += [gx - px, gy - py]; px, py = gx, gy
+        E.append([a, b, round(ln), ri[ref], flag[0] if flag else 0] + ([steps] if steps else []))
+    return {"o": [x0, y0], "x": X, "y": Y, "refs": refs, "e": E,
+            "exits": [[idx[n], lab] for n, lab in c["exits"]],
+            "villages": [[name, lat, lon, idx[n]] for name, lat, lon, n in c["villages"]],
+            "disaster": c.get("disaster")}
 
 
 if __name__ == "__main__":

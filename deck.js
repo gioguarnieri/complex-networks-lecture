@@ -3,6 +3,18 @@ const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
 const ATTR = 'Base map &copy; Esri, HERE, Garmin &middot; streets &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const DATA = window.DECK_DATA, CELLS = window.DECK_CELLS;
+// the coast map comes packed (py/build_cache.py, pack_coast): rebuild nodes [id, lon, lat] and edges [u, v, m, ref, geometry, local]
+if (window.DECK_COAST) DATA.coast = (p => {
+  const [x0, y0] = p.o, k = 1e-5, at = (x, y) => [+(x0 + x * k).toFixed(5), +(y0 + y * k).toFixed(5)];
+  const nodes = p.x.map((x, i) => [i, ...at(x, p.y[i])]);
+  const edges = p.e.map(([u, v, len, ri, local, steps = []]) => {
+    const g = [at(p.x[u], p.y[u])]; let x = p.x[u], y = p.y[u];
+    for (let j = 0; j < steps.length; j += 2) { x += steps[j]; y += steps[j + 1]; g.push(at(x, y)); }
+    g.push(at(p.x[v], p.y[v]));
+    return [u, v, len, p.refs[ri], g, local];
+  });
+  return {nodes, edges, exits: p.exits, villages: p.villages, disaster: p.disaster};
+})(window.DECK_COAST);
 
 // every colour comes from the tokens in tokens.css
 const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -388,17 +400,27 @@ function initCoast(el) {
   const pos = {}; for (const [id, lon, lat] of d.nodes) pos[id] = [lat, lon];
   const adj = {}; for (const id in pos) adj[id] = [];
   const blocked = new Set();
-  const lines = d.edges.map(([u, v, len, ref, geom], i) => {
+  // three widths: the coastal highway, the other main roads, the local streets (residential and the rest)
+  const W = {coast: [3.6, 7], road: [1.6, 4], local: [.7, 1.8]};
+  const lines = d.edges.map(([u, v, len, ref, geom, local], i) => {
     adj[u].push([v, i]); adj[v].push([u, i]);
-    const main = /SP-055|BR-101/.test(ref);
-    const pl = L.polyline(geom.map(([x, y]) => [y, x]), {renderer: r, color: C.net, weight: main ? 3.6 : 1.6, opacity: .95, interactive: false});
-    pl.main = main; pl.len = len; pl.ends = [u, v];
+    const kind = local ? "local" : /SP-055|BR-101/.test(ref) ? "coast" : "road";
+    const pl = L.polyline(geom.map(([x, y]) => [y, x]), {renderer: r, color: C.net, weight: W[kind][0], opacity: local ? .6 : .95, interactive: false});
+    pl.main = kind === "coast"; pl.local = !!local; pl.kind = kind; pl.len = len; pl.ends = [u, v]; pl.state = "";
     return pl.addTo(map);
   });
-  // a click blocks every road under the pointer: divided highways are two parallel ways in OpenStreetMap
+  // a click blocks what is nearest the pointer: one local street, or the main road there with both carriageways
+  // (divided highways are two parallel ways in OpenStreetMap, a few pixels apart)
   const px = (pl, p) => { const q = pl.getLatLngs().map(ll => map.latLngToContainerPoint(ll)); let m = Infinity; for (let k = 0; k < q.length - 1; k++) m = Math.min(m, L.LineUtil.pointToSegmentDistance(p, q[k], q[k + 1])); return m; };
   map.on("click", ev => {
-    const hit = lines.map((pl, i) => [i, px(pl, ev.containerPoint)]).filter(([, dd]) => dd < 9).map(([i]) => i);
+    const near = map.containerPointToLatLng(ev.containerPoint.add([12, 12])), far = map.containerPointToLatLng(ev.containerPoint.subtract([12, 12]));
+    const box = L.latLngBounds(near, far);
+    const cand = lines.map((pl, i) => [i, pl]).filter(([, pl]) => box.intersects(pl.getBounds())).map(([i, pl]) => [i, px(pl, ev.containerPoint), pl]).filter(([, dd]) => dd < 9);
+    cand.sort((a, b) => a[1] - b[1]);
+    const mains = cand.filter(([, , pl]) => !pl.local), locals = cand.filter(([, , pl]) => pl.local);
+    // a main road wins ties: side streets meet it at the same junctions
+    const onMain = mains.length && (!locals.length || mains[0][1] <= locals[0][1] + 2);
+    const hit = !cand.length ? [] : onMain ? mains.filter(([, dd]) => dd <= mains[0][1] + 3).map(([i]) => i) : [locals[0][0]];
     if (!hit.length) return;
     const reopen = hit.some(i => blocked.has(i));
     hit.forEach(i => reopen ? blocked.delete(i) : blocked.add(i));
@@ -428,9 +450,14 @@ function initCoast(el) {
     lines.forEach((pl, i) => {
       const off = !seen.has(String(pl.ends[0])) && !seen.has(String(pl.ends[1]));
       if (off) km += pl.len;
-      pl.setStyle(blocked.has(i) ? {color: C.ink, weight: 7, dashArray: "3 5"} : off ? {color: C.q3, weight: pl.main ? 7 : 4, dashArray: null} : {color: C.net, weight: pl.main ? 3.6 : 1.6, dashArray: null});
-      if (blocked.has(i)) L.polyline(pl.getLatLngs(), {color: C.halo, weight: 15, opacity: 1, interactive: false}).addTo(marks);
-      if (blocked.has(i) || off) pl.bringToFront();
+      const state = blocked.has(i) ? "blocked" : off ? "off" : "";
+      if (state !== pl.state) {        // restyle only what changed: thousands of streets
+        const w = W[pl.kind];
+        pl.setStyle(state === "blocked" ? {color: C.ink, weight: pl.local ? 4 : 7, dashArray: "3 5", opacity: 1} : state === "off" ? {color: C.q3, weight: w[1], dashArray: null, opacity: 1} : {color: C.net, weight: w[0], dashArray: null, opacity: pl.local ? .6 : .95});
+        pl.state = state;
+      }
+      if (blocked.has(i)) L.polyline(pl.getLatLngs(), {color: C.halo, weight: pl.local ? 10 : 15, opacity: 1, interactive: false}).addTo(marks);
+      if (state) pl.bringToFront();
     });
     const cut = towns.filter(t => !seen.has(String(t.node)));
     for (const t of towns) {
