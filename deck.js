@@ -474,6 +474,20 @@ function initCoast(el) {
   const show = addButton(map, "Show box", "Bring the text box back", () => { panel.hidden = false; show.hidden = true; close.focus(); });
   show.hidden = true;
   close.onclick = () => { panel.hidden = true; show.hidden = false; show.focus(); };
+  // the sources of the slide and the simulation, opened from a button under the others
+  const src = el.parentElement.querySelector(".map-sources");
+  if (src) {
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "panel-close"; x.textContent = "×"; x.title = "Close the sources"; x.setAttribute("aria-label", "Close the sources");
+    src.prepend(x);
+    const Src = L.Control.extend({options: {position: "topleft"}, onAdd() { L.DomEvent.disableClickPropagation(src); L.DomEvent.disableScrollPropagation(src); return src; }});
+    const sb = addButton(map, "Sources", "Show where the closures and figures come from", () => {
+      src.hidden = !src.hidden; sb.setAttribute("aria-expanded", !src.hidden); if (!src.hidden) x.focus();
+    });
+    sb.setAttribute("aria-expanded", "false");
+    new Src().addTo(map);
+    x.onclick = () => { src.hidden = true; sb.setAttribute("aria-expanded", "false"); sb.focus(); };
+  }
   coast = {map, lines, pos, villages: d.villages}; el.coast = coast; setTimeout(fit, 30); update();
 }
 

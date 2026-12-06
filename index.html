@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="deck.css?v=18">
+<link rel="stylesheet" href="deck.css?v=19">
 </head>
 <body>
 <main id="deck">
@@ -307,6 +307,18 @@
 
 <section class="slide" id="hook" data-part="Part 3: when things break">
   <div class="map" id="coastmap"><div class="hint">Click the road to block it, click again to reopen</div></div>
+  <div class="map-sources" id="coastsources" hidden>
+    <h3>Sources</h3>
+    <p>Closure times are DER-SP posts, as reprinted in the press.</p>
+    <ul>
+      <li>19 Feb, Rio-Santos closures: <a href="https://mobilidadesampa.com.br/2023/02/rodovia-rio-santos-quedas-barreira-alagamento/" target="_blank" rel="noopener">Mobilidade Sampa</a></li>
+      <li>19 Feb, Mogi-Bertioga closure: <a href="https://mobilidadesampa.com.br/2023/02/mogi-bertioga-rodovia-asfalto-bloqueio/" target="_blank" rel="noopener">Mobilidade Sampa</a></li>
+      <li>20 Feb, Rio-Santos closures: <a href="https://mobilidadesampa.com.br/2023/02/rodovia-rio-santos-confira-os-trechos-interditados/" target="_blank" rel="noopener">Mobilidade Sampa</a></li>
+      <li>21 Feb, reopenings: <a href="https://diariodotransporte.com.br/2023/02/21/rio-santos-e-liberada-parcialmente-entre-sao-sebastiao-e-ubatuba-mas-ainda-ha-interdicoes-e-pare-e-siga-em-outros-trechos/" target="_blank" rel="noopener">Diário do Transporte</a></li>
+      <li>Rainfall and deaths: <a href="https://en.wikipedia.org/wiki/2023_S%C3%A3o_Paulo_floods_and_landslides" target="_blank" rel="noopener">Wikipedia</a></li>
+      <li>Roads, villages and km posts: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></li>
+    </ul>
+  </div>
   <div class="panel">
     <h2>February 2023, São Sebastião</h2>
     <p>Landslides blocked the SP-055 coastal road in several places. A village is cut off when no road leads from it to any of the four exits.</p>
@@ -552,7 +564,7 @@ print(round(100 * len(biggest) / len(U)), "% still connected")</pre>
 <div id="pyst">Python: loading…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/cache.js?v=18"></script>
-<script src="deck.js?v=18"></script>
+<script src="data/cache.js?v=19"></script>
+<script src="deck.js?v=19"></script>
 </body>
 </html>
