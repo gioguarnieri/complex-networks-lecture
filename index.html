@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="deck.css?v=23">
+<link rel="stylesheet" href="deck.css?v=24">
 </head>
 <body>
 <main id="deck">
@@ -246,7 +246,7 @@
     </div>
     <div class="map" data-net="inpe" data-cell="components" data-mode="block"><div class="hint">Click segments to block or reopen</div></div>
   </div>
-  <aside>The default blocks are two segments of Avenida dos Astronautas and one of Rua Saturno. Let students reopen one and block others, and see which matter and which do not. Most single blocks change nothing: only 13 of the 342 segments cut anything off on their own, mostly dead ends. That is robustness, and it sets up Part 3.</aside>
+  <aside>The default blocks are two segments of Avenida dos Astronautas and one of Rua Saturno. Let students reopen one and block others, and see which matter and which do not. Most single blocks change nothing: only 13 of the 342 segments cut anything off on their own, and all 13 lead to dead ends. That is robustness, and it sets up Part 3.</aside>
 </section>
 
 <section class="slide" id="other" data-part="Part 2: five questions">
@@ -323,7 +323,7 @@
     <div class="coast-tally"><div><b id="ncut">0</b> villages cut off</div><div><b id="kmcut">0 km</b> of road cut off</div></div>
     <ol class="timeline" aria-label="What happened, 19 to 21 February 2023" hidden></ol>
   </div>
-  <aside>Ask the room first: where would two blocks cut off the most villages? Then click. São Sebastião, 18 and 19 February 2023, during Carnival. 682 mm of rain fell in 24 hours in Bertioga, the highest 24-hour total ever recorded in Brazil, and 626 mm in São Sebastião. 65 people died, 64 of them in São Sebastião, most in Vila Sahy; about 2,500 were displaced. Numerous landslides covered or destroyed stretches of the Rio-Santos road, and Barra do Sahy and Juquehy were cut off; rescuers had trouble reaching them in the first hours. The map has every drivable street from OpenStreetMap: the main roads, and the residential and other local streets drawn thinner. The km cut off counts all of them. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi das Cruzes, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and BR-101 towards Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but every one of them is isolated. What matters is the network, not the place. Simulate the disaster replays the road closures DER-SP posted, one step every few seconds, with a timeline along the bottom; at each step the map flies to what changed, and back out to the whole coast at the end (press Stop to hold a step, or click any step to jump to it). The times are when DER-SP posted, from the 19 Feb 03:09 SP-098 closure in the Serra to Maresias reopening on 21 Feb at 08:30. From 19 Feb 15:16 the model cuts off Barra do Sahy, Baleia, Camburi, Boiçucanga and Maresias; at 20:47 that evening DER-SP wrote that people between Juquehy and Toque-Toque, in exactly those places, had no alternative route. When Toque-Toque reopened on the 20th, Maresias got its way out back but the four others did not, again as DER-SP said (no way out between km 157 and 174). Each closure is placed with the OpenStreetMap km posts. Left out: the km 178 flood (no reopening was reported), the Toque-Toque closure's extension to km 136 on the 20th (no effect on the network), and partial closures. The Tamoios stayed open throughout.</aside>
+  <aside>Ask the room first: where would two blocks cut off the most villages? Then click. São Sebastião, 18 and 19 February 2023, during Carnival. 682 mm of rain fell in 24 hours in Bertioga, the highest 24-hour total ever recorded in Brazil, and 626 mm in São Sebastião. 65 people died, 64 of them in São Sebastião, most in Vila Sahy; about 2,500 were displaced. Numerous landslides covered or destroyed stretches of the Rio-Santos road, and Barra do Sahy and Juquehy were cut off; rescuers had trouble reaching them in the first hours. In the model Juquehy keeps its way out towards Bertioga: it sits at km 176, between the km 174.5 landslide and the km 178 flood, which is left out below. The map has every drivable street from OpenStreetMap: the main roads, and the residential and other local streets drawn thinner. The km cut off counts all of them. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi das Cruzes, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and BR-101 towards Ubatuba). Block the road on the hill just west of Barra do Sahy, near km 174.5, and on the hill between Camburi and Boiçucanga: Barra do Sahy, Baleia and Camburi turn red. Their own streets are fine, but every one of them is isolated. A block just east of Barra do Sahy changes nothing, because a local road runs alongside SP-055 from there to Camburi. What matters is the network, not the place. Simulate the disaster replays the road closures DER-SP posted, one step every few seconds, with a timeline along the bottom; at each step the map flies to what changed, and back out to the whole coast at the end (press Stop to hold a step, or click any step to jump to it). The times are when DER-SP posted, from the 19 Feb 03:09 SP-098 closure in the Serra to Maresias reopening on 21 Feb at 08:30. From 19 Feb 15:16 the model cuts off Barra do Sahy, Baleia, Camburi, Boiçucanga, Maresias and Toque-Toque; at 20:47 that evening DER-SP wrote that people between Juquehy and Toque-Toque, in those same places, had no alternative route. When Toque-Toque reopened on the 20th, Maresias and Toque-Toque got their way out back but the four others did not, again as DER-SP said (no way out between km 157 and 174). Each closure is placed with the OpenStreetMap km posts. Left out: the km 178 flood (no reopening was reported), the Toque-Toque closure's extension to km 136 on the 20th (no effect on the network), and partial closures. The Tamoios stayed open throughout.</aside>
 </section>
 
 
@@ -331,7 +331,7 @@
 <section class="slide night statement" id="part3" data-part="Part 4: my research">
   <h1>Could we have known before?</h1>
   <p class="lead">My research: finding the streets a city cannot afford to lose, in 18 cities, with one-way streets taken seriously.</p>
-  <aside>Until now every street worked both ways. Real streets do not.</aside>
+  <aside>Apart from the first map, where you drove to INPE, every street so far worked both ways. Real streets do not.</aside>
 </section>
 
 <section class="slide mapped" id="q-oneway" data-part="Part 4: my research">
@@ -352,8 +352,8 @@
       <h2>Cost of Return</h2>
       <p class="lead">For every segment from i to j: the length of the shortest way from j back to i.</p>
       <div class="rows">
-        <div><b>Small</b><span>A loop nearby: lose this segment and there is an easy way around.</span></div>
-        <div><b>Large</b><span>No local redundancy: a long detour.</span></div>
+        <div><b>Small</b><span>A loop nearby: take this segment by mistake and you are soon back.</span></div>
+        <div><b>Large</b><span>No loop nearby: a long way back.</span></div>
       </div>
       <p class="note push">Only meaningful with one-way streets. Soares, Carvalho and Santos, Cost of Return: a new index for robustness analysis in directed and geographic networks.</p>
     </div>
@@ -366,7 +366,7 @@
   <div class="split">
     <div class="col">
       <h2>Cost of Return around INPE</h2>
-      <p class="def">Darker segments: one wrong turn, or one blocked street, and the way back is long.</p>
+      <p class="def">Darker segments: take one by mistake, and the way back is long.</p>
       <div class="cell" data-cell="cor"></div>
     </div>
     <div class="map" data-net="inpe" data-cell="cor"></div>
@@ -490,7 +490,7 @@
     </div>
     <div class="map" id="snmap"></div>
   </div>
-  <aside>Live download from OpenStreetMap through osmnx, inside the browser. Public servers can take 10 to 60 s; results are saved in each browser, so a second request is instant. Ask students to pick different places rather than all retrieving the same one at once.</aside>
+  <aside>Live download from OpenStreetMap through osmnx, inside the browser. Place names are looked up with OpenStreetMap's Nominatim; typing latitude, longitude also works. Public servers can take 10 to 60 s; results are saved in each browser, so a second request is instant. Ask students to pick different places rather than all retrieving the same one at once.</aside>
 </section>
 
 <section class="slide" id="handson" data-part="Part 5: your turn">
@@ -501,7 +501,7 @@
     </div>
     <div class="col mid">
       <ol class="steps">
-        <li>Retrieve a box of 500 to 1000 m on the previous slide, or in StreetNets.</li>
+        <li>Retrieve 500 to 1000 m around it on the previous slide.</li>
         <li>Find its chokepoints.</li>
         <li>If the top one were blocked by a landslide or a flood, who would be cut off?</li>
         <li>Write one sentence you could tell the Civil Defence.</li>
@@ -562,8 +562,8 @@ print(round(100 * len(biggest) / len(U)), "% still connected")</pre>
 <div id="pyst">Python: loading…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/cache.js?v=23"></script>
-<script src="data/coast.js?v=23"></script>
-<script src="deck.js?v=23"></script>
+<script src="data/cache.js?v=24"></script>
+<script src="data/coast.js?v=24"></script>
+<script src="deck.js?v=24"></script>
 </body>
 </html>
