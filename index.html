@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="deck.css?v=12">
+<link rel="stylesheet" href="deck.css?v=13">
 </head>
 <body>
 <main id="deck">
@@ -309,11 +309,11 @@
   <div class="map" id="coastmap"><div class="hint">Click the road to block it, click again to reopen</div></div>
   <div class="panel">
     <h2>February 2023, São Sebastião</h2>
-    <p>Landslides blocked the SP-055 coastal road in several places. Before clicking: where would two blocks cut off the most villages?</p>
+    <p>Landslides blocked the SP-055 coastal road in several places. A village is cut off when no road leads from it to any of the four exits at the edge of the map.</p>
     <div class="tally"><div>Villages cut off<b id="ncut">0</b></div><div>Road cut off<b id="kmcut">0 km</b></div></div>
     <p id="cutlist">Every village still has a way out.</p>
   </div>
-  <aside>Ask the room to predict first, then click. São Sebastião, 18 and 19 February 2023, during Carnival. 682 mm of rain fell in 24 hours in Bertioga, the highest 24-hour total ever recorded in Brazil, and 626 mm in São Sebastião. 65 people died, 64 of them in São Sebastião, most in Vila Sahy; about 2,500 were displaced. Numerous landslides covered or destroyed stretches of the Rio-Santos road, and Barra do Sahy and Juquehy were cut off; rescuers had trouble reaching them in the first hours. The roads are the real main roads from OpenStreetMap. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi das Cruzes, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and BR-101 towards Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but it is isolated. What matters is the network, not the place.</aside>
+  <aside>Ask the room first: where would two blocks cut off the most villages? Then click. São Sebastião, 18 and 19 February 2023, during Carnival. 682 mm of rain fell in 24 hours in Bertioga, the highest 24-hour total ever recorded in Brazil, and 626 mm in São Sebastião. 65 people died, 64 of them in São Sebastião, most in Vila Sahy; about 2,500 were displaced. Numerous landslides covered or destroyed stretches of the Rio-Santos road, and Barra do Sahy and Juquehy were cut off; rescuers had trouble reaching them in the first hours. The roads are the real main roads from OpenStreetMap. A village counts as cut off when no road from it reaches any of the exits at the edge of the map (SP-098 up the Serra to Mogi das Cruzes, the Tamoios SP-099 to São José dos Campos, SP-055 towards Santos and BR-101 towards Ubatuba). Block two points either side of Barra do Sahy and watch it turn red: its own streets are fine, but it is isolated. What matters is the network, not the place.</aside>
 </section>
 
 
@@ -552,7 +552,7 @@ print(round(100 * len(biggest) / len(U)), "% still connected")</pre>
 <div id="pyst">Python: loading…</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="data/cache.js?v=12"></script>
-<script src="deck.js?v=12"></script>
+<script src="data/cache.js?v=13"></script>
+<script src="deck.js?v=13"></script>
 </body>
 </html>
